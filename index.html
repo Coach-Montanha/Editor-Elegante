@@ -1,0 +1,3135 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" content="#1e3d33" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="Editor Elegante" />
+<link rel="icon" href="./icon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="./icon-192.png" />
+<link rel="manifest" href="./manifest.webmanifest" />
+<title>Editor Elegante — Bloco de notas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f2efe9;
+    --bg-paper:#fdfcf9;
+    --surface:#ffffff;
+    --surface-2:#faf8f3;
+    --ink:#1b1815;
+    --ink-2:#3f3a35;
+    --muted:#7a736a;
+    --line:#e3ddd1;
+    --line-strong:#d6cfc0;
+    --accent:#1e3d33;
+    --accent-hover:#152e27;
+    --accent-ink:#ffffff;
+    --accent-soft:#e6ede9;
+    --gold:#b9975b;
+    --danger:#9b2c2c;
+    --danger-border:#e8caca;
+    --shadow:0 20px 50px rgba(27,24,21,.08), 0 2px 10px rgba(27,24,21,.05);
+    --radius:20px;
+    --radius-sm:12px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#131110;
+      --bg-paper:#1a1816;
+      --surface:#1e1b19;
+      --surface-2:#24211e;
+      --ink:#ece7dd;
+      --ink-2:#d6cfc2;
+      --muted:#a39a8d;
+      --line:#2f2a26;
+      --line-strong:#3d3630;
+      --accent:#a8c3b8;
+      --accent-hover:#c2d8cf;
+      --accent-ink:#12211c;
+      --accent-soft:#24352e;
+      --gold:#c9a86a;
+      --danger:#f0a3a3;
+      --danger-border:#4a2e2e;
+      --shadow:0 20px 50px rgba(0,0,0,.35), 0 2px 10px rgba(0,0,0,.25);
+    }
+  }
+  :root[data-theme="light"]{
+    --bg:#f2efe9; --bg-paper:#fdfcf9; --surface:#ffffff; --surface-2:#faf8f3;
+    --ink:#1b1815; --ink-2:#3f3a35; --muted:#7a736a; --line:#e3ddd1; --line-strong:#d6cfc0;
+    --accent:#1e3d33; --accent-hover:#152e27; --accent-ink:#ffffff; --accent-soft:#e6ede9; --gold:#b9975b;
+    --danger:#9b2c2c; --danger-border:#e8caca;
+    --shadow:0 20px 50px rgba(27,24,21,.08), 0 2px 10px rgba(27,24,21,.05);
+  }
+  :root[data-theme="dark"]{
+    --bg:#131110; --bg-paper:#1a1816; --surface:#1e1b19; --surface-2:#24211e;
+    --ink:#ece7dd; --ink-2:#d6cfc2; --muted:#a39a8d; --line:#2f2a26; --line-strong:#3d3630;
+    --accent:#a8c3b8; --accent-hover:#c2d8cf; --accent-ink:#12211c; --accent-soft:#24352e; --gold:#c9a86a;
+    --danger:#f0a3a3; --danger-border:#4a2e2e;
+    --shadow:0 20px 50px rgba(0,0,0,.35), 0 2px 10px rgba(0,0,0,.25);
+  }
+  *, *::before, *::after{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,p,ul,ol,figure{ margin:0; }
+  button, input, select, textarea{ font:inherit; }
+  button, [role="button"], select, input:not([type="checkbox"]):not([type="radio"]){ min-height:44px; }
+  a{ color:inherit; }
+
+  .topbar{
+    max-width:1120px; margin:0 auto; padding:22px 24px 0;
+    display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+  }
+  .brand{ display:flex; align-items:center; gap:12px; text-decoration:none; }
+  .brand-mark{
+    width:40px; height:40px; border-radius:10px; background:var(--accent); color:var(--accent-ink);
+    display:grid; place-items:center; font-family:"Newsreader", Georgia, serif; font-size:22px; font-weight:600; line-height:1;
+    flex-shrink:0;
+  }
+  .brand-text{ line-height:1.15; }
+  .brand-text strong{ display:block; font-family:"Newsreader", Georgia, serif; font-size:19px; font-weight:600; letter-spacing:.01em; }
+  .brand-text span{ display:block; font-size:12.5px; color:var(--muted); letter-spacing:.06em; text-transform:uppercase; margin-top:2px; }
+  .top-actions{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .btn-ghost{
+    border:1px solid var(--line); background:var(--surface); color:var(--ink-2);
+    padding:0 15px; border-radius:999px; cursor:pointer; font-size:13.5px; font-weight:500;
+    display:inline-flex; align-items:center; gap:7px; white-space:nowrap;
+  }
+  .btn-ghost:hover{ border-color:var(--line-strong); background:var(--surface-2); }
+  .btn-ghost.accent-pill{
+    background:var(--accent-soft); border-color:var(--line-strong); color:var(--ink); font-weight:600;
+  }
+  .badge-count{
+    background:var(--accent); color:var(--accent-ink); font-size:11.5px; font-weight:700;
+    padding:1px 7px; border-radius:999px; line-height:1.4;
+  }
+
+  .hero{
+    max-width:1120px; margin:0 auto; padding:44px 24px 24px;
+    display:grid; grid-template-columns:1.15fr .85fr; gap:36px; align-items:end;
+  }
+  body.focus-active .hero,
+  body.focus-active .features,
+  body.focus-active .tips,
+  body.focus-active footer{
+    display:none;
+  }
+  body.focus-active .wrap{ padding-top:22px; padding-bottom:32px; }
+  .hero-eyebrow{
+    display:inline-flex; align-items:center; gap:8px;
+    font-size:12.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--accent);
+    font-weight:600; margin-bottom:16px;
+  }
+  .hero-eyebrow::before{ content:""; width:28px; height:1px; background:var(--gold); display:inline-block; }
+  .hero h1{
+    font-family:"Newsreader", Georgia, serif;
+    font-size:clamp(38px, 5.5vw, 64px);
+    line-height:.96; font-weight:500; letter-spacing:-.02em;
+  }
+  .hero h1 em{ font-style:italic; font-weight:400; color:var(--accent); }
+  .hero-lead{ margin-top:16px; font-size:17.5px; line-height:1.6; color:var(--ink-2); max-width:54ch; }
+  .hero-meta{ display:flex; flex-wrap:wrap; gap:10px; margin-top:20px; }
+  .pill{
+    display:inline-flex; align-items:center; gap:7px;
+    background:var(--surface); border:1px solid var(--line); border-radius:999px;
+    padding:7px 14px; font-size:13px; color:var(--ink-2); min-height:36px;
+  }
+  .pill b{ color:var(--ink); font-weight:600; }
+  .hero-side{
+    background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+    padding:22px; box-shadow:var(--shadow);
+  }
+  .hero-side h2{ font-family:"Newsreader", Georgia, serif; font-size:20px; font-weight:600; margin-bottom:8px; }
+  .hero-side p{ font-size:14.5px; color:var(--muted); line-height:1.55; }
+  .hero-side ul{ list-style:none; padding:0; margin:14px 0 0; display:grid; gap:9px; }
+  .hero-side li{ display:flex; gap:10px; font-size:14px; color:var(--ink-2); align-items:flex-start; }
+  .hero-side li::before{ content:"—"; color:var(--gold); flex-shrink:0; }
+
+  .wrap{ max-width:1120px; margin:0 auto; padding:10px 24px 0; }
+
+  /* EDITOR */
+  .editor-shell{
+    background:var(--surface); border:1px solid var(--line); border-radius:22px;
+    box-shadow:var(--shadow); overflow:hidden; position:relative;
+  }
+  .editor-shell.focus{ outline:2px solid var(--accent); outline-offset:3px; }
+  .editor-shell.drag-over{ outline:3px dashed var(--gold); outline-offset:-4px; }
+  .toolbar{
+    display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between;
+    padding:14px 16px; border-bottom:1px solid var(--line); background:var(--surface-2);
+  }
+  .file-field{ display:flex; align-items:center; gap:10px; flex:1 1 240px; min-width:0; }
+  .file-icon{
+    width:38px; height:38px; border-radius:9px; background:var(--accent-soft); color:var(--accent);
+    display:grid; place-items:center; font-size:18px; flex-shrink:0;
+  }
+  .file-field label{ font-size:11.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); font-weight:600; display:block; line-height:1; margin-bottom:4px; }
+  .file-field input{
+    border:none; background:transparent; color:var(--ink); font-weight:600; font-size:16px;
+    padding:0; min-height:28px; width:100%; outline:none;
+  }
+  .file-field input:focus{ text-decoration:underline; text-decoration-color:var(--gold); text-underline-offset:4px; }
+  .toolbar-group{ display:flex; flex-wrap:wrap; gap:7px; align-items:center; }
+  .tool-btn{
+    border:1px solid var(--line); background:var(--surface); color:var(--ink-2);
+    border-radius:999px; padding:0 13px; cursor:pointer; font-size:13.5px; font-weight:500;
+    display:inline-flex; align-items:center; gap:6px; white-space:nowrap;
+  }
+  .tool-btn:hover{ background:var(--bg-paper); border-color:var(--line-strong); }
+  .tool-btn[aria-pressed="true"]{ background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
+  .tool-btn.small{ padding:0 11px; min-width:44px; justify-content:center; font-weight:600; }
+  .tool-btn.media-btn{ border-color:var(--line-strong); font-weight:600; color:var(--ink); }
+  .tool-btn.media-btn .m-ico{ color:var(--gold); font-size:15px; }
+
+  .media-bar{
+    display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between;
+    padding:10px 16px; border-bottom:1px solid var(--line); background:var(--surface);
+  }
+  .media-bar-left{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .media-hint{ font-size:12.5px; color:var(--muted); }
+
+  .editor-body{ display:flex; background:var(--bg-paper); }
+  .gutter{
+    padding:22px 14px 22px 0; width:52px; flex-shrink:0; text-align:right;
+    font-family:"JetBrains Mono", ui-monospace, monospace; font-size:13px; line-height:1.75; color:var(--muted);
+    user-select:none; overflow:hidden; border-right:1px solid var(--line); background:var(--surface-2);
+    white-space:pre-line;
+  }
+  .gutter.hidden{ display:none; }
+  .editor{
+    flex:1; min-width:0; width:100%; min-height:420px; max-height:none;
+    border:none; outline:none; resize:vertical;
+    padding:22px 24px 28px;
+    background:transparent; color:var(--ink);
+    font-size:17px; line-height:1.75;
+    font-family:"Newsreader", Georgia, serif;
+  }
+  .editor[data-font="mono"]{ font-family:"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-size:16px; }
+  .editor[data-font="sans"]{ font-family: system-ui, -apple-system, Segoe UI, sans-serif; font-size:16px; }
+  .editor::placeholder{ color:var(--muted); font-style:italic; }
+  .editor:focus{ background:var(--bg-paper); }
+
+  /* ATTACHMENTS SECTION INSIDE NOTE */
+  .attachments-panel{
+    border-top:1px solid var(--line);
+    background:var(--surface-2);
+    padding:16px;
+    display:grid;
+    gap:14px;
+  }
+  .attachments-panel[hidden]{ display:none; }
+  .att-header{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    font-size:12.5px; letter-spacing:.09em; text-transform:uppercase; color:var(--muted); font-weight:700;
+  }
+  .audio-list{ display:grid; gap:10px; }
+  .audio-card{
+    background:var(--surface); border:1px solid var(--line); border-radius:14px;
+    padding:12px 14px; display:grid; gap:10px;
+  }
+  .audio-card-top{
+    display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;
+  }
+  .audio-meta{ font-size:13.5px; font-weight:600; color:var(--ink); display:flex; align-items:center; gap:8px; }
+  .audio-meta span{ font-weight:400; font-size:12.5px; color:var(--muted); }
+  .audio-card audio{ width:100%; height:40px; }
+  .transcript-box{
+    background:var(--bg-paper); border:1px solid var(--line); border-radius:10px; padding:10px 12px;
+    display:grid; gap:8px;
+  }
+  .transcript-box label{ font-size:11.5px; text-transform:uppercase; letter-spacing:.07em; color:var(--muted); font-weight:600; }
+  .transcript-box textarea{
+    width:100%; min-height:62px; border:1px solid var(--line); border-radius:8px;
+    padding:8px 10px; background:var(--surface); color:var(--ink); font-size:16px; line-height:1.5; resize:vertical;
+  }
+  .mini-actions{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .btn-mini{
+    min-height:36px; padding:0 12px; border-radius:999px; border:1px solid var(--line-strong);
+    background:var(--surface); color:var(--ink-2); font-size:12.5px; font-weight:600; cursor:pointer;
+    display:inline-flex; align-items:center; gap:6px;
+  }
+  .btn-mini:hover{ background:var(--bg-paper); }
+  .btn-mini.danger{ color:var(--danger); border-color:var(--danger-border); }
+
+  .visual-grid{
+    display:grid; grid-template-columns:repeat(auto-fill, minmax(175px, 1fr)); gap:12px;
+  }
+  .visual-card{
+    background:var(--surface); border:1px solid var(--line); border-radius:14px;
+    overflow:hidden; display:flex; flex-direction:column;
+  }
+  .visual-thumb-wrap{
+    aspect-ratio:4 / 3; background:var(--bg-paper); display:grid; place-items:center;
+    overflow:hidden; cursor:zoom-in; border-bottom:1px solid var(--line);
+  }
+  .visual-thumb-wrap img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .visual-card-foot{
+    padding:8px 10px; display:flex; align-items:center; justify-content:space-between; gap:6px;
+    font-size:12.5px; color:var(--muted);
+  }
+  .visual-card-title{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:500; color:var(--ink-2); }
+
+  .statusbar{
+    display:flex; flex-wrap:wrap; gap:12px 20px; align-items:center; justify-content:space-between;
+    padding:12px 16px; border-top:1px solid var(--line); background:var(--surface);
+    font-size:13.5px; color:var(--muted);
+  }
+  .stats{ display:flex; flex-wrap:wrap; gap:6px 18px; }
+  .stats strong{ color:var(--ink); font-weight:600; }
+  .saved-note{ display:flex; align-items:center; gap:7px; }
+  .dot{ width:8px; height:8px; border-radius:50%; background:var(--gold); display:inline-block; flex-shrink:0; }
+  .dot.ok{ background:#2f7d5a; }
+
+  .actions{
+    display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between;
+    padding:16px; border-top:1px solid var(--line); background:var(--surface-2);
+  }
+  .actions-left{ display:flex; flex-wrap:wrap; gap:10px; }
+  .btn-primary{
+    background:var(--accent); color:var(--accent-ink); border:1px solid var(--accent);
+    padding:0 22px; border-radius:999px; cursor:pointer; font-weight:600; font-size:15px;
+    display:inline-flex; align-items:center; gap:9px; min-height:48px;
+  }
+  .btn-primary:hover{ background:var(--accent-hover); }
+  .btn-primary:disabled{ opacity:.55; cursor:not-allowed; }
+  .btn-secondary{
+    background:var(--surface); color:var(--ink); border:1px solid var(--line-strong);
+    padding:0 18px; border-radius:999px; cursor:pointer; font-weight:500; font-size:14.5px;
+    display:inline-flex; align-items:center; gap:8px; min-height:48px;
+  }
+  .btn-secondary:hover{ background:var(--bg-paper); }
+  .btn-danger{ color:var(--danger); border-color:var(--danger-border); }
+  .feedback{ font-size:14px; color:var(--accent); font-weight:500; min-height:22px; }
+
+  .confirm-bar{
+    display:none; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+    padding:12px 16px; background:#fff7e6; color:#5c3d00; border-top:1px solid #e8d5a8; font-size:14px;
+  }
+  @media (prefers-color-scheme: dark){ .confirm-bar{ background:#2a2113; color:#f0d48a; border-color:#4a3a1a; } }
+  :root[data-theme="dark"] .confirm-bar{ background:#2a2113; color:#f0d48a; border-color:#4a3a1a; }
+  .confirm-bar.show{ display:flex; }
+  .confirm-bar .row{ display:flex; gap:8px; }
+  .confirm-bar button{ min-height:44px; padding:0 14px; border-radius:999px; border:1px solid currentColor; background:transparent; cursor:pointer; font-weight:600; color:inherit; }
+
+  /* NATIVE DIALOGS (Modern Web Guidance Top-Layer Pattern) */
+  dialog:modal{
+    overscroll-behavior:contain;
+  }
+  dialog::backdrop{
+    background:rgba(19, 17, 16, 0.52);
+    backdrop-filter:blur(2px);
+    overflow:hidden;
+    overscroll-behavior:contain;
+  }
+  .modal-card{
+    border:1px solid var(--line-strong);
+    border-radius:22px;
+    background:var(--surface);
+    color:var(--ink);
+    box-shadow:var(--shadow);
+    padding:0;
+    width:min(620px, calc(100vw - 24px));
+    max-height:calc(100svh - 28px);
+  }
+  .modal-card.wide{
+    width:min(820px, calc(100vw - 20px));
+  }
+  .modal-head{
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    padding:16px 20px; border-bottom:1px solid var(--line); background:var(--surface-2);
+  }
+  .modal-head h1{
+    font-family:"Newsreader", Georgia, serif; font-size:22px; font-weight:600;
+  }
+  .modal-body{
+    padding:20px; overflow-y:auto; display:grid; gap:16px;
+    max-height:calc(100svh - 165px);
+  }
+  .modal-foot{
+    display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:10px;
+    padding:14px 20px; border-top:1px solid var(--line); background:var(--surface-2);
+  }
+
+  /* NAVIGATION DRAWER FOR MULTI-NOTES (Scroll-Snap Top-Layer Dialog) */
+  .Drawer{
+    --drawer-width:min(23rem, 86dvw, 100dvw - 24px);
+    --drawer-backdrop:1;
+    inset:0; width:auto; height:auto; max-width:none; max-height:none;
+    margin:0; padding:0; background:transparent; border:0; overflow:visible;
+  }
+  .Drawer::backdrop{
+    background:#000;
+    opacity:calc(var(--drawer-backdrop) * 0.48);
+    backdrop-filter:blur(2px);
+  }
+  .Drawer-scroller{
+    position:relative; display:grid;
+    grid-template-columns:var(--drawer-width) 100%;
+    overflow-x:scroll; overscroll-behavior:none; scrollbar-width:none;
+    scroll-snap-type:x mandatory;
+  }
+  .Drawer-scroller::-webkit-scrollbar{ display:none; }
+  @media (prefers-reduced-motion: no-preference){
+    .Drawer-scroller{ scroll-behavior:smooth; }
+  }
+  .Drawer-scroller::after{
+    content:''; scroll-snap-align:end;
+  }
+  .Drawer-sheet{
+    display:grid; grid-template-rows:auto auto 1fr;
+    height:100svh; background:var(--surface); color:var(--ink);
+    border-right:1px solid var(--line-strong);
+    overflow-y:auto; scroll-snap-align:start;
+    box-shadow:var(--shadow);
+  }
+  .drawer-top{
+    padding:18px 18px 14px; border-bottom:1px solid var(--line); background:var(--surface-2);
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+  }
+  .drawer-top h1{ font-family:"Newsreader", Georgia, serif; font-size:22px; font-weight:600; }
+  .drawer-controls{
+    padding:14px 18px; border-bottom:1px solid var(--line); display:grid; gap:10px;
+  }
+  .search-input, .text-input{
+    width:100%; min-height:44px; padding:0 14px; border-radius:12px;
+    border:1px solid var(--line-strong); background:var(--bg-paper); color:var(--ink);
+    font-size:16px; outline:none;
+  }
+  .search-input:focus, .text-input:focus{ border-color:var(--accent); }
+  .notes-list{
+    list-style:none; margin:0; padding:12px 14px 24px; display:grid; gap:8px; align-content:start;
+    overflow-y:auto;
+  }
+  .note-item{
+    border:1px solid var(--line); border-radius:14px; background:var(--bg-paper);
+    padding:12px 14px; cursor:pointer; display:grid; gap:6px; position:relative;
+    transition:border-color .15s, background .15s;
+  }
+  .note-item:hover{ border-color:var(--line-strong); background:var(--surface-2); }
+  .note-item.active{
+    border-color:var(--accent); background:var(--accent-soft);
+  }
+  .note-item-head{
+    display:flex; align-items:center; justify-content:space-between; gap:8px;
+  }
+  .note-item-title{
+    font-weight:700; font-size:15px; color:var(--ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+  .note-item-preview{
+    font-size:13px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+  .note-item-meta{
+    display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px;
+    font-size:11.5px; color:var(--muted);
+  }
+  .note-badges{ display:flex; gap:6px; align-items:center; font-weight:600; color:var(--ink-2); }
+  .note-del-btn{
+    min-height:34px; min-width:34px; padding:0 8px; border-radius:8px; border:1px solid transparent;
+    background:transparent; color:var(--muted); cursor:pointer; font-size:14px;
+  }
+  .note-del-btn:hover{ color:var(--danger); border-color:var(--danger-border); background:var(--surface); }
+
+  /* AUDIO RECORDER MODAL */
+  .rec-stage{
+    background:var(--bg-paper); border:1px solid var(--line); border-radius:16px;
+    padding:18px; display:grid; gap:14px; text-align:center;
+  }
+  .rec-timer{
+    font-family:"JetBrains Mono", monospace; font-size:34px; font-weight:600; color:var(--ink);
+    letter-spacing:.04em;
+  }
+  .rec-status{ font-size:14px; color:var(--muted); font-weight:500; }
+  .rec-status.live{ color:var(--danger); font-weight:700; }
+  .meter-wrap{
+    height:12px; background:var(--surface-2); border:1px solid var(--line); border-radius:999px;
+    overflow:hidden; width:100%; max-width:340px; margin:0 auto;
+  }
+  .meter-fill{
+    height:100%; width:0%; background:linear-gradient(90deg, var(--accent), var(--gold));
+    transition:width 80ms linear;
+  }
+  .rec-controls{
+    display:flex; flex-wrap:wrap; gap:10px; justify-content:center; align-items:center;
+  }
+  .btn-rec{
+    background:#b83232; color:#fff; border:1px solid #b83232; border-radius:999px;
+    padding:0 22px; min-height:48px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:8px;
+  }
+  .btn-rec:hover{ background:#992626; }
+  .check-row{
+    display:flex; align-items:center; gap:10px; font-size:14.5px; color:var(--ink-2); cursor:pointer;
+    user-select:none;
+  }
+  .check-row input[type="checkbox"]{ width:20px; height:20px; accent-color:var(--accent); }
+
+  /* DRAWING CANVAS MODAL */
+  .draw-toolbar{
+    display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between;
+    background:var(--surface-2); border:1px solid var(--line); border-radius:14px; padding:10px 12px;
+  }
+  .swatch-group{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .swatch{
+    width:36px; height:36px; min-height:36px; border-radius:50%; border:2px solid var(--line-strong);
+    cursor:pointer; padding:0;
+  }
+  .swatch[aria-pressed="true"]{ outline:3px solid var(--gold); outline-offset:2px; }
+  .canvas-frame{
+    border:1px solid var(--line-strong); border-radius:16px; overflow:hidden;
+    background:#fdfcf9; touch-action:none;
+  }
+  #drawCanvas{
+    display:block; width:100%; height:min(54svh, 430px); cursor:crosshair; touch-action:none;
+  }
+
+  /* SYNC & SETTINGS SECTIONS */
+  .sync-box{
+    background:var(--bg-paper); border:1px solid var(--line); border-radius:14px; padding:16px;
+    display:grid; gap:10px;
+  }
+  .sync-box h2{ font-family:"Newsreader", Georgia, serif; font-size:18px; font-weight:600; }
+  .sync-box p{ font-size:13.5px; color:var(--muted); line-height:1.55; }
+  .field-group{ display:grid; gap:6px; }
+  .field-group label{ font-size:12.5px; font-weight:600; color:var(--ink-2); }
+
+  /* LIGHTBOX */
+  .lightbox-img{
+    max-width:100%; max-height:72svh; display:block; margin:0 auto; border-radius:10px;
+  }
+
+  /* FEATURES */
+  .features{ padding:52px 0 8px; display:grid; grid-template-columns:1fr 1fr 1fr; gap:20px; }
+  .feature{ padding:24px 0 0; border-top:2px solid var(--ink); }
+  .feature:nth-child(2){ border-top-color:var(--gold); }
+  .feature:nth-child(3){ border-top-color:var(--accent); }
+  .feature-num{ font-family:"Newsreader", Georgia, serif; font-size:13px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); font-weight:600; }
+  .feature h3{ font-family:"Newsreader", Georgia, serif; font-size:22px; font-weight:600; margin:10px 0 8px; line-height:1.2; }
+  .feature p{ font-size:15px; color:var(--muted); line-height:1.65; }
+
+  .tips{
+    margin-top:40px; background:var(--accent); color:var(--accent-ink); border-radius:22px; padding:28px;
+    display:grid; grid-template-columns:1fr 1fr; gap:24px;
+  }
+  .tips h2{ font-family:"Newsreader", Georgia, serif; font-size:26px; font-weight:500; line-height:1.15; }
+  .tips p{ opacity:.88; font-size:15px; line-height:1.6; margin-top:10px; }
+  .tips ul{ list-style:none; padding:0; margin:0; display:grid; gap:12px; }
+  .tips li{ display:flex; justify-content:space-between; gap:16px; border-bottom:1px solid rgba(255,255,255,.18); padding-bottom:12px; font-size:14.5px; }
+  @media (prefers-color-scheme: dark){ .tips li{ border-bottom-color:rgba(0,0,0,.18); } }
+  .tips kbd{
+    font-family:"JetBrains Mono", monospace; font-size:12.5px; background:rgba(255,255,255,.16);
+    padding:3px 7px; border-radius:6px; white-space:nowrap;
+  }
+  @media (prefers-color-scheme: dark){ .tips kbd{ background:rgba(0,0,0,.16); } }
+
+  footer{
+    max-width:1120px; margin:0 auto; padding:36px 24px 40px;
+    display:flex; flex-wrap:wrap; gap:12px; justify-content:space-between; align-items:center;
+    color:var(--muted); font-size:13.5px; border-top:1px solid var(--line); margin-top:48px;
+  }
+  footer strong{ color:var(--ink); font-family:"Newsreader", Georgia, serif; font-size:15px; }
+
+  @media (max-width:860px){
+    .hero{ grid-template-columns:1fr; padding-top:28px; gap:20px; }
+    .features{ grid-template-columns:1fr; }
+    .tips{ grid-template-columns:1fr; }
+    .editor{ min-height:360px; padding:18px 18px 24px; font-size:16px; }
+    .gutter{ width:42px; padding-right:10px; font-size:12px; }
+    .topbar, .wrap, .hero, footer{ padding-left:16px; padding-right:16px; }
+    .actions{ flex-direction:column; align-items:stretch; }
+    .actions-left{ display:grid; grid-template-columns:1fr 1fr; }
+    .btn-primary{ grid-column:1 / -1; justify-content:center; }
+    .btn-secondary{ justify-content:center; }
+  }
+  @media (max-width:640px){
+    .brand-text strong{ font-size:17px; }
+    .brand-text span{ font-size:11px; }
+    .brand-mark{ width:36px; height:36px; font-size:19px; }
+    .btn-ghost{ min-height:42px; padding:0 12px; font-size:13px; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="#editorShell" aria-label="Editor Elegante">
+    <span class="brand-mark" aria-hidden="true">E</span>
+    <span class="brand-text">
+      <strong>Editor Elegante</strong>
+      <span>Bloco de notas &amp; voz</span>
+    </span>
+  </a>
+  <div class="top-actions">
+    <button class="btn-ghost accent-pill" id="notesDrawerBtn" type="button" aria-expanded="false" aria-controls="notesDrawer">
+      ☰ Notas <span class="badge-count" id="notesCountBadge">1</span>
+    </button>
+    <button class="btn-ghost" id="newNoteTopBtn" type="button" aria-label="Criar nova nota">+ Nova</button>
+    <button class="btn-ghost" id="syncBtnTop" type="button" aria-label="Sincronizar banco Google Drive">☁ Drive</button>
+    <button class="btn-ghost" id="installPwaBtn" type="button" hidden>📲 Instalar</button>
+    <button class="btn-ghost" id="settingsBtnTop" type="button" aria-label="Configurações de transcrição">⚙</button>
+    <button class="btn-ghost" id="themeBtn" type="button" aria-label="Alternar tema">◐ Tema</button>
+    <button class="btn-ghost" id="focusBtnTop" type="button">Modo foco</button>
+  </div>
+</header>
+
+<section class="hero">
+  <div>
+    <div class="hero-eyebrow">Escrever, falar e desenhar sem distrações</div>
+    <h1>Um lugar calmo<br>para <em>pensar</em> e criar.</h1>
+    <p class="hero-lead">Bloco de notas editorial que acompanha você no computador e no celular — com múltiplas notas, gravação de voz com transcrição, fotos, desenhos e banco único <strong>SQLite</strong> sincronizado no seu Google Drive.</p>
+    <div class="hero-meta">
+      <span class="pill">✎ <b>Multi-notas</b> &nbsp;com busca rápida</span>
+      <span class="pill">🎤 <b>Voz + Transcrição</b> &nbsp;ao gravar</span>
+      <span class="pill">📷 <b>Fotos &amp; Desenho</b> &nbsp;em cada nota</span>
+      <span class="pill">☁ <b>SQLite único</b> &nbsp;no Google Drive</span>
+    </div>
+  </div>
+  <aside class="hero-side" aria-label="Como usar">
+    <h2>No computador e no telefone</h2>
+    <p>Mesma folha limpa, funcionando offline e sincronizada no seu próprio Drive.</p>
+    <ul>
+      <li>Crie quantas notas quiser em <strong>☰ Notas</strong> ou <strong>+ Nova</strong></li>
+      <li>Grave áudio com transcrição instantânea e insira direto no texto</li>
+      <li>Adicione fotos da câmera ou rabisque ideias no quadro de desenho</li>
+    </ul>
+  </aside>
+</section>
+
+<main class="wrap">
+  <!-- EDITOR -->
+  <section class="editor-shell" id="editorShell" aria-label="Editor de texto">
+    <div class="toolbar">
+      <div class="file-field">
+        <div class="file-icon" aria-hidden="true">¶</div>
+        <div style="flex:1; min-width:0;">
+          <label for="filename">Título da nota</label>
+          <input id="filename" type="text" value="minha-nota" autocomplete="off" spellcheck="false" />
+        </div>
+        <span style="color:var(--muted); font-size:14px; font-weight:500;">.txt</span>
+      </div>
+      <div class="toolbar-group" role="group" aria-label="Formatação do editor">
+        <button class="tool-btn small" id="fontMinus" type="button" aria-label="Diminuir fonte">A−</button>
+        <button class="tool-btn small" id="fontPlus" type="button" aria-label="Aumentar fonte">A+</button>
+        <button class="tool-btn" id="fontToggle" type="button">Fonte: Serif</button>
+        <button class="tool-btn" id="linesToggle" type="button" aria-pressed="true">Linhas</button>
+      </div>
+    </div>
+
+    <div class="media-bar" role="toolbar" aria-label="Mídia da nota">
+      <div class="media-bar-left">
+        <button class="tool-btn media-btn" id="openAudioBtn" type="button">
+          <span class="m-ico" aria-hidden="true">🎤</span> Gravar áudio
+        </button>
+        <button class="tool-btn media-btn" id="addPhotoBtn" type="button">
+          <span class="m-ico" aria-hidden="true">📷</span> Foto / Imagem
+        </button>
+        <button class="tool-btn media-btn" id="openDrawBtn" type="button">
+          <span class="m-ico" aria-hidden="true">🎨</span> Desenho
+        </button>
+        <input id="photoInput" type="file" accept="image/*" multiple hidden />
+      </div>
+      <span class="media-hint" id="mediaSummaryHint">Você também pode colar imagens (Ctrl+V)</span>
+    </div>
+
+    <div class="editor-body">
+      <div class="gutter" id="gutter" aria-hidden="true">1</div>
+      <textarea class="editor" id="note" data-font="serif" placeholder="Escreva aqui…
+
+Uma ideia, uma lista, um rascunho, uma gravação transcrita ou um desenho.
+Este espaço é seu — sem pressa, sem ruído." spellcheck="true"></textarea>
+    </div>
+
+    <!-- ANEXOS DA NOTA ATUAL (ÁUDIOS, FOTOS E DESENHOS) -->
+    <div class="attachments-panel" id="attachmentsPanel" hidden>
+      <div class="att-header">
+        <span id="attachmentsHeaderTitle">Anexos desta nota</span>
+      </div>
+      <div class="audio-list" id="audioAttachmentsList" hidden></div>
+      <div class="visual-grid" id="visualAttachmentsGrid" hidden></div>
+    </div>
+
+    <div class="statusbar">
+      <div class="stats" aria-live="polite">
+        <span><strong id="charCount">0</strong> <span id="charLabel">caracteres</span></span>
+        <span><strong id="wordCount">0</strong> <span id="wordLabel">palavras</span></span>
+        <span><strong id="lineCount">1</strong> <span id="lineLabel">linha</span></span>
+        <span><strong id="readTime">0 min</strong> de leitura</span>
+      </div>
+      <div class="saved-note"><span class="dot" id="statusDot"></span><span id="statusText">Pronto para escrever</span></div>
+    </div>
+
+    <div class="confirm-bar" id="confirmBar" role="alert">
+      <span id="confirmBarMsg">Apagar todo o texto desta nota? Essa ação não pode ser desfeita.</span>
+      <div class="row">
+        <button type="button" id="confirmClearYes">Sim, confirmar</button>
+        <button type="button" id="confirmClearNo">Cancelar</button>
+      </div>
+    </div>
+
+    <div class="actions">
+      <div class="actions-left">
+        <button class="btn-primary" id="downloadBtn" type="button">↓ &nbsp;Salvar como .txt</button>
+        <button class="btn-secondary" id="copyBtn" type="button">Copiar texto</button>
+        <button class="btn-secondary" id="exampleBtn" type="button">Ver exemplo</button>
+        <button class="btn-secondary btn-danger" id="clearBtn" type="button">Limpar</button>
+      </div>
+      <div class="feedback" id="feedback" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="features" aria-label="Recursos">
+    <article class="feature">
+      <div class="feature-num">01 — Multi-notas &amp; PWA</div>
+      <h3>Computador e celular juntos</h3>
+      <p>Use o executável no Windows ou instale como aplicativo PWA no celular. Tudo grava no mesmo formato SQLite compacto (<code>editor_elegante.db</code>) no seu Google Drive.</p>
+    </article>
+    <article class="feature">
+      <div class="feature-num">02 — Voz &amp; Transcrição</div>
+      <h3>Fale e transforme em texto</h3>
+      <p>Grave notas de áudio com opção de transcrição automática na hora de registrar — nativa gratuita do navegador ou com precisão turbinada via Groq Whisper.</p>
+    </article>
+    <article class="feature">
+      <div class="feature-num">03 — Fotos &amp; Desenho</div>
+      <h3>Visual junto das palavras</h3>
+      <p>Fotografe quadros, anexe imagens coladas ou desenhe esquemas à mão livre com caneta verde e dourada diretamente dentro de cada nota.</p>
+    </article>
+  </section>
+
+  <section class="tips" aria-label="Atalhos">
+    <div>
+      <h2>Pequenos atalhos,<br>escrita mais fluida.</h2>
+      <p>Alterne entre notas na gaveta lateral, cole capturas de tela direto no texto, ou ative o Modo foco para deixar apenas a folha na tela.</p>
+    </div>
+    <ul>
+      <li><span>Exportar .txt</span> <kbd>Ctrl + S</kbd></li>
+      <li><span>Nova nota rápida</span> <kbd>Botão + Nova</kbd></li>
+      <li><span>Colar foto/print</span> <kbd>Ctrl + V</kbd></li>
+      <li><span>Modo foco</span> <kbd>Topo da página</kbd></li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <span><strong>Editor Elegante</strong> &nbsp;·&nbsp; © 2026 • Montanha Antigravity</span>
+  <span id="runtimeModeFooter">Banco SQLite local + Google Drive — zero servidor externo.</span>
+</footer>
+
+<!-- ===================================================================== -->
+<!-- 1. GAVETA LATERAL DE MÚLTIPLAS NOTAS (Native <dialog> Scroll-Snap)    -->
+<!-- ===================================================================== -->
+<dialog class="Drawer" id="notesDrawer" aria-labelledby="drawerTitle">
+  <div class="Drawer-scroller" id="drawerScroller">
+    <nav class="Drawer-sheet" id="drawerSheet">
+      <div class="drawer-top">
+        <h1 id="drawerTitle">Suas Notas</h1>
+        <button class="btn-mini" id="closeDrawerBtn" type="button" aria-label="Fechar lista de notas" autofocus>✕ Fechar</button>
+      </div>
+      <div class="drawer-controls">
+        <input class="search-input" id="notesSearchInput" type="search" placeholder="Buscar título, texto ou áudio…" aria-label="Buscar notas" />
+        <button class="btn-primary" id="drawerNewNoteBtn" type="button" style="width:100%; justify-content:center;">+ Criar nova nota</button>
+      </div>
+      <ul class="notes-list" id="notesListContainer" aria-label="Lista de notas salvas"></ul>
+    </nav>
+  </div>
+</dialog>
+
+<!-- ===================================================================== -->
+<!-- 2. MODAL DE GRAVAÇÃO DE ÁUDIO + TRANSCRIÇÃO                           -->
+<!-- ===================================================================== -->
+<dialog class="modal-card" id="audioDialog" aria-labelledby="audioDialogTitle">
+  <div class="modal-head">
+    <h1 id="audioDialogTitle">🎤 Gravar Áudio</h1>
+    <button class="btn-mini" id="closeAudioDialogBtn" type="button" aria-label="Fechar gravador">✕</button>
+  </div>
+  <div class="modal-body">
+    <label class="check-row">
+      <input type="checkbox" id="enableTranscribeCheck" checked />
+      <span><strong>Transcrever o áudio automaticamente</strong> enquanto gravo (pt-BR)</span>
+    </label>
+
+    <div class="rec-stage">
+      <div class="rec-timer" id="recTimer">00:00</div>
+      <div class="meter-wrap" aria-hidden="true"><div class="meter-fill" id="recMeterFill"></div></div>
+      <div class="rec-status" id="recStatusLabel">Pronto para gravar pelo microfone</div>
+      <div class="rec-controls">
+        <button class="btn-rec" id="recStartBtn" type="button">● Iniciar gravação</button>
+        <button class="btn-secondary" id="recStopBtn" type="button" hidden>■ Parar gravação</button>
+      </div>
+      <audio id="recPreviewAudio" controls hidden style="width:100%; margin-top:6px;"></audio>
+    </div>
+
+    <div class="field-group">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+        <label for="recTranscriptArea">Transcrição do áudio (você pode revisar/editar)</label>
+        <button class="btn-mini" id="refineGroqBtn" type="button" hidden>✨ Transcrever com Groq Whisper</button>
+      </div>
+      <textarea class="text-input" id="recTranscriptArea" rows="4" style="padding:10px 12px; min-height:96px; resize:vertical;" placeholder="A transcrição aparecerá aqui ao gravar…"></textarea>
+    </div>
+
+    <label class="check-row">
+      <input type="checkbox" id="insertTranscriptIntoNoteCheck" checked />
+      <span>Inserir transcrição também no texto da nota ao salvar</span>
+    </label>
+  </div>
+  <div class="modal-foot">
+    <button class="btn-secondary" id="cancelAudioBtn" type="button">Cancelar</button>
+    <button class="btn-primary" id="saveAudioAttachmentBtn" type="button" disabled>Salvar áudio na nota</button>
+  </div>
+</dialog>
+
+<!-- ===================================================================== -->
+<!-- 3. MODAL DE QUADRO DE DESENHO DIGITAL                                 -->
+<!-- ===================================================================== -->
+<dialog class="modal-card wide" id="drawDialog" aria-labelledby="drawDialogTitle">
+  <div class="modal-head">
+    <h1 id="drawDialogTitle">🎨 Desenho na Nota</h1>
+    <button class="btn-mini" id="closeDrawDialogBtn" type="button" aria-label="Fechar quadro de desenho">✕</button>
+  </div>
+  <div class="modal-body">
+    <div class="draw-toolbar">
+      <div class="swatch-group" role="group" aria-label="Cor do traço">
+        <button class="swatch" type="button" data-color="#1b1815" aria-pressed="true" aria-label="Preto tinta" style="background:#1b1815;"></button>
+        <button class="swatch" type="button" data-color="#1e3d33" aria-pressed="false" aria-label="Verde profundo" style="background:#1e3d33;"></button>
+        <button class="swatch" type="button" data-color="#b9975b" aria-pressed="false" aria-label="Dourado" style="background:#b9975b;"></button>
+        <button class="swatch" type="button" data-color="#9b2c2c" aria-pressed="false" aria-label="Terracota" style="background:#9b2c2c;"></button>
+        <button class="swatch" type="button" data-color="#234e70" aria-pressed="false" aria-label="Azul petróleo" style="background:#234e70;"></button>
+      </div>
+      <div class="mini-actions">
+        <button class="btn-mini draw-size-btn" type="button" data-size="2.5" aria-pressed="false">Fino</button>
+        <button class="btn-mini draw-size-btn" type="button" data-size="5" aria-pressed="true">Médio</button>
+        <button class="btn-mini draw-size-btn" type="button" data-size="11" aria-pressed="false">Grosso</button>
+        <button class="btn-mini" id="drawEraserBtn" type="button" aria-pressed="false">⌫ Borracha</button>
+        <button class="btn-mini" id="drawUndoBtn" type="button">↶ Desfazer</button>
+        <button class="btn-mini danger" id="drawClearBtn" type="button">Limpar</button>
+      </div>
+    </div>
+    <div class="canvas-frame">
+      <canvas id="drawCanvas" width="900" height="520"></canvas>
+    </div>
+  </div>
+  <div class="modal-foot">
+    <button class="btn-secondary" id="cancelDrawBtn" type="button">Cancelar</button>
+    <button class="btn-primary" id="saveDrawBtn" type="button">Salvar desenho na nota</button>
+  </div>
+</dialog>
+
+<!-- ===================================================================== -->
+<!-- 4. MODAL DE SINCRONIZAÇÃO GOOGLE DRIVE (PWA & DESKTOP)                -->
+<!-- ===================================================================== -->
+<dialog class="modal-card" id="syncDialog" closedby="any" aria-labelledby="syncDialogTitle">
+  <div class="modal-head">
+    <h1 id="syncDialogTitle">☁ Pasta Editor Elegante no Google Drive</h1>
+    <button class="btn-mini" id="closeSyncDialogBtn" type="button" aria-label="Fechar sincronização">✕</button>
+  </div>
+  <div class="modal-body">
+    <div class="sync-box" id="desktopSyncInfoBox" hidden>
+      <h2>Modo Computador (.exe) Ativo</h2>
+      <p>Tudo é mantido automaticamente na pasta exclusiva <strong>Editor Elegante</strong> do Drive, organizado em <strong>uma subpasta por nota</strong> (<code>.txt</code>, áudios, transcrições, fotos e desenhos) + índice SQLite:<br><strong id="desktopDbPathText" style="word-break:break-all; color:var(--ink);"></strong></p>
+    </div>
+
+    <div class="sync-box">
+      <h2>Sincronizar com a pasta <code>Editor Elegante</code> (Zero Configuração)</h2>
+      <p>Cada nota possui sua própria subpasta dentro de <strong>Editor Elegante/</strong> (com texto <code>.txt</code>, áudios, transcrições, fotos e desenhos) além do banco unificado <code>editor_elegante.db</code> para mesclagem instantânea sem perder notas.</p>
+      <div class="mini-actions">
+        <button class="btn-primary" id="importMergeDbBtn" type="button" style="min-height:44px; font-size:14px;">📂 Abrir / Mesclar .db do Drive</button>
+        <button class="btn-secondary" id="exportShareDbBtn" type="button" style="min-height:44px; font-size:14px;">📤 Enviar .db ao Drive</button>
+        <button class="btn-secondary" id="exportZipFoldersBtn" type="button" style="min-height:44px; font-size:14px;">📦 Exportar Pastas por Nota (.zip)</button>
+        <input id="importDbFileInput" type="file" accept=".db,.sqlite,.sqlite3,application/octet-stream" hidden />
+      </div>
+    </div>
+
+    <div class="sync-box" id="cloudApiSyncBox">
+      <h2>Sincronização 1-Clique de Pastas por Nota (Google Drive API)</h2>
+      <p>Com um <em>OAuth Web Client ID</em> gratuito da sua conta Google Cloud (salvo apenas neste aparelho), um toque cria e sincroniza a pasta exclusiva <strong>Editor Elegante/</strong> com <strong>uma subpasta para cada nota</strong> e todas as mídias lá dentro.</p>
+      <div class="field-group">
+        <label for="gdriveClientIdInput">Google OAuth Client ID (opcional)</label>
+        <input class="text-input" id="gdriveClientIdInput" type="text" placeholder="123456789-abc.apps.googleusercontent.com" autocomplete="off" />
+      </div>
+      <div class="mini-actions">
+        <button class="btn-primary" id="oneClickDriveSyncBtn" type="button" style="min-height:44px; font-size:14px;">☁ Sincronizar Pastas no Drive Agora</button>
+        <span id="driveSyncStatusMsg" style="font-size:13px; color:var(--muted);"></span>
+      </div>
+    </div>
+  </div>
+  <div class="modal-foot">
+    <form method="dialog"><button class="btn-secondary" type="submit">Concluir</button></form>
+  </div>
+</dialog>
+
+<!-- ===================================================================== -->
+<!-- 5. MODAL DE CONFIGURAÇÕES LOCAIS (TRANSCRIÇÃO GROQ WHISPER OPCIONAL)  -->
+<!-- ===================================================================== -->
+<dialog class="modal-card" id="settingsDialog" closedby="any" aria-labelledby="settingsDialogTitle">
+  <div class="modal-head">
+    <h1 id="settingsDialogTitle">⚙ Configurações de Transcrição</h1>
+    <button class="btn-mini" id="closeSettingsDialogBtn" type="button" aria-label="Fechar configurações">✕</button>
+  </div>
+  <div class="modal-body">
+    <div class="sync-box">
+      <h2>Transcrição Híbrida (Nativa + IA Opcional)</h2>
+      <p>Por padrão, o Editor Elegante usa a <strong>transcrição gratuita nativa do navegador</strong> ao vivo enquanto você fala. Se quiser transcrição de altíssima precisão pós-gravação (<code>whisper-large-v3-turbo</code>), cole abaixo sua chave gratuita da Groq (fica salva apenas localmente neste aparelho).</p>
+      <div class="field-group">
+        <label for="groqApiKeyInput">Chave API Groq opcional (<code>gsk_...</code>)</label>
+        <input class="text-input" id="groqApiKeyInput" type="password" placeholder="gsk_..." autocomplete="off" />
+      </div>
+    </div>
+  </div>
+  <div class="modal-foot">
+    <button class="btn-primary" id="saveSettingsBtn" type="button">Salvar no aparelho</button>
+  </div>
+</dialog>
+
+<!-- ===================================================================== -->
+<!-- 6. LIGHTBOX PARA VISUALIZAR FOTO / DESENHO EM TELA CHEIA              -->
+<!-- ===================================================================== -->
+<dialog class="modal-card wide" id="lightboxDialog" closedby="any" aria-labelledby="lightboxTitle">
+  <div class="modal-head">
+    <h1 id="lightboxTitle">Imagem da nota</h1>
+    <button class="btn-mini" id="closeLightboxBtn" type="button" aria-label="Fechar visualização">✕</button>
+  </div>
+  <div class="modal-body" style="text-align:center;">
+    <img class="lightbox-img" id="lightboxImg" alt="Visualização ampliada do anexo" />
+  </div>
+</dialog>
+
+<script>
+(function(){
+  'use strict';
+
+  /* =====================================================================
+   * FALLBACK CROSS-BROWSER PARA <dialog closedby="any"> (Modern Web Guidance)
+   * ===================================================================== */
+  if (typeof HTMLDialogElement !== 'undefined' && !('closedBy' in HTMLDialogElement.prototype)) {
+    document.querySelectorAll('dialog[closedby="any"]').forEach(function(dlg){
+      dlg.addEventListener('click', function(event){
+        if (event.target !== dlg) return;
+        var rect = dlg.getBoundingClientRect();
+        var inside = (
+          rect.top <= event.clientY &&
+          event.clientY <= rect.top + rect.height &&
+          rect.left <= event.clientX &&
+          event.clientX <= rect.left + rect.width
+        );
+        if (!inside) dlg.close();
+      });
+    });
+  }
+
+  /* =====================================================================
+   * UTILITÁRIOS GERAIS & BASE64 / UUID
+   * ===================================================================== */
+  function makeUuid(){
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID().replace(/-/g, '');
+    return 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'.replace(/x/g, function(){
+      return ((Math.random() * 16) | 0).toString(16);
+    });
+  }
+  function nowIso(){
+    return new Date().toISOString();
+  }
+  function cleanFilename(name){
+    var n = (name || '').trim().replace(/[\\\/:*?"<>|]/g, '').replace(/\s+/g, '-').toLowerCase();
+    if (!n) n = 'minha-nota';
+    if (n.slice(-4) === '.txt') n = n.slice(0, -4);
+    return n || 'minha-nota';
+  }
+  function uint8ToBase64(u8){
+    var CHUNK = 0x8000;
+    var parts = [];
+    for (var i = 0; i < u8.length; i += CHUNK) {
+      parts.push(String.fromCharCode.apply(null, u8.subarray(i, i + CHUNK)));
+    }
+    return btoa(parts.join(''));
+  }
+  function base64ToUint8(b64){
+    var raw = (b64 || '').trim();
+    if (raw.indexOf('data:') === 0 && raw.indexOf(',') !== -1) {
+      raw = raw.split(',')[1];
+    }
+    var bin = atob(raw);
+    var out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  function formatDateShort(iso){
+    if (!iso) return '';
+    try {
+      var d = new Date(iso);
+      return d.toLocaleDateString('pt-BR', { day:'2-digit', month:'2-digit' }) + ' ' +
+             d.toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' });
+    } catch (e) { return ''; }
+  }
+  function formatDuration(sec){
+    var s = Math.max(0, Math.round(Number(sec) || 0));
+    var m = Math.floor(s / 60);
+    var r = s % 60;
+    return (m < 10 ? '0' + m : '' + m) + ':' + (r < 10 ? '0' + r : '' + r);
+  }
+
+  /* =====================================================================
+   * CAMADA DE PERSISTÊNCIA UNIFICADA:
+   * 1) Desktop .exe -> window.pywebview.js_api (SQLite Python)
+   * 2) Browser / PWA -> sql.js WebAssembly + IndexedDB (mesmo SQLite .db!)
+   * ===================================================================== */
+  var IDB_NAME = 'editor_elegante_pwa_v2';
+  var IDB_STORE = 'sqlite_files';
+  var IDB_KEY = 'editor_elegante.db';
+  var LS_SETTINGS_KEY = 'editor_elegante_settings_v2';
+  var LS_ACTIVE_NOTE_KEY = 'editor_elegante_active_note_id';
+
+  function getSettings(){
+    try { return JSON.parse(localStorage.getItem(LS_SETTINGS_KEY) || '{}'); }
+    catch (e) { return {}; }
+  }
+  function saveSettingsObj(patch){
+    var cur = getSettings();
+    Object.keys(patch).forEach(function(k){ cur[k] = patch[k]; });
+    try { localStorage.setItem(LS_SETTINGS_KEY, JSON.stringify(cur)); } catch (e) {}
+    return cur;
+  }
+
+  function getPyBridge(){
+    if (window.pywebview) {
+      if (window.pywebview.api && !window.pywebview.js_api) {
+        window.pywebview.js_api = window.pywebview.api;
+      }
+      return window.pywebview.js_api || window.pywebview.api || null;
+    }
+    return null;
+  }
+
+  function idbOpen(){
+    return new Promise(function(resolve, reject){
+      var req = indexedDB.open(IDB_NAME, 1);
+      req.onupgradeneeded = function(){
+        var db = req.result;
+        if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+      };
+      req.onsuccess = function(){ resolve(req.result); };
+      req.onerror = function(){ reject(req.error); };
+    });
+  }
+  function idbReadBytes(){
+    return idbOpen().then(function(db){
+      return new Promise(function(resolve, reject){
+        var tx = db.transaction(IDB_STORE, 'readonly');
+        var req = tx.objectStore(IDB_STORE).get(IDB_KEY);
+        req.onsuccess = function(){ resolve(req.result || null); };
+        req.onerror = function(){ reject(req.error); };
+      });
+    });
+  }
+  function idbWriteBytes(u8){
+    return idbOpen().then(function(db){
+      return new Promise(function(resolve, reject){
+        var tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).put(u8, IDB_KEY);
+        tx.oncomplete = function(){ resolve(true); };
+        tx.onerror = function(){ reject(tx.error); };
+      });
+    });
+  }
+
+  /* Motor SQLite WebAssembly (sql.js) no Navegador/PWA */
+  var wasmSqlMod = null;
+  var wasmDb = null;
+
+  function loadSqlJsScript(){
+    if (window.initSqlJs) return Promise.resolve(window.initSqlJs);
+    var candidates = ['./vendor/sql-wasm.js', './pwa/vendor/sql-wasm.js'];
+    function tryIdx(idx){
+      if (idx >= candidates.length) return Promise.reject(new Error('sql-wasm.js indisponível'));
+      return new Promise(function(resolve, reject){
+        var s = document.createElement('script');
+        s.src = candidates[idx];
+        s.dataset.base = candidates[idx].replace('sql-wasm.js', '');
+        s.onload = function(){
+          window.__SQL_WASM_BASE = s.dataset.base;
+          resolve(window.initSqlJs);
+        };
+        s.onerror = function(){ s.remove(); tryIdx(idx + 1).then(resolve, reject); };
+        document.head.appendChild(s);
+      });
+    }
+    return tryIdx(0);
+  }
+
+  function ensureWasmSchemaAndMigrate(dbInstance){
+    var ts = nowIso();
+    var colsRes = dbInstance.exec("PRAGMA table_info(notes)");
+    if (colsRes.length > 0 && colsRes[0].values.length > 0) {
+      var cols = colsRes[0].values;
+      var colNames = cols.map(function(c){ return c[1]; });
+      var idCol = cols.find(function(c){ return c[1] === 'id'; });
+      var idType = idCol ? String(idCol[2] || '').toUpperCase() : '';
+      if (colNames.indexOf('created_at') === -1 || idType.indexOf('INT') !== -1) {
+        var oldRows = dbInstance.exec("SELECT id, filename, content, updated_at FROM notes");
+        dbInstance.run("ALTER TABLE notes RENAME TO _notes_v1_backup");
+        createWasmV2Tables(dbInstance);
+        if (oldRows.length > 0) {
+          oldRows[0].values.forEach(function(r){
+            var nid = String(r[0]) === '1' ? 'note-v1-migrated' : makeUuid();
+            var up = r[3] || ts;
+            dbInstance.run(
+              "INSERT INTO notes (id, filename, content, created_at, updated_at, deleted_at) VALUES (?, ?, ?, ?, ?, NULL)",
+              [nid, cleanFilename(r[1] || 'minha-nota'), r[2] || '', up, up]
+            );
+          });
+        }
+        dbInstance.run("DROP TABLE _notes_v1_backup");
+      } else {
+        createWasmV2Tables(dbInstance);
+      }
+    } else {
+      createWasmV2Tables(dbInstance);
+    }
+
+    var cntRes = dbInstance.exec("SELECT COUNT(*) FROM notes");
+    var totalCnt = (cntRes.length && cntRes[0].values.length) ? Number(cntRes[0].values[0][0]) : 0;
+    if (totalCnt === 0) {
+      var legacyRaw = null;
+      try { legacyRaw = localStorage.getItem('editor_elegante_note_v1'); } catch (e) {}
+      var initFn = 'minha-nota', initCt = '';
+      if (legacyRaw) {
+        try {
+          var parsed = JSON.parse(legacyRaw);
+          initFn = cleanFilename(parsed.filename || 'minha-nota');
+          initCt = parsed.content || '';
+        } catch (e) {}
+      }
+      dbInstance.run(
+        "INSERT INTO notes (id, filename, content, created_at, updated_at, deleted_at) VALUES (?, ?, ?, ?, ?, NULL)",
+        [makeUuid(), initFn, initCt, ts, ts]
+      );
+    }
+  }
+
+  function createWasmV2Tables(dbInstance){
+    dbInstance.run(
+      "CREATE TABLE IF NOT EXISTS notes (" +
+      "id TEXT PRIMARY KEY, filename TEXT NOT NULL DEFAULT 'minha-nota', " +
+      "content TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL, " +
+      "updated_at TEXT NOT NULL, deleted_at TEXT DEFAULT NULL)"
+    );
+    dbInstance.run(
+      "CREATE TABLE IF NOT EXISTS attachments (" +
+      "id TEXT PRIMARY KEY, note_id TEXT NOT NULL, " +
+      "kind TEXT NOT NULL CHECK (kind IN ('audio','photo','drawing')), " +
+      "mime_type TEXT NOT NULL, title TEXT NOT NULL DEFAULT '', " +
+      "transcript TEXT NOT NULL DEFAULT '', data_blob BLOB NOT NULL, " +
+      "duration_sec REAL NOT NULL DEFAULT 0, created_at TEXT NOT NULL, " +
+      "updated_at TEXT NOT NULL, deleted_at TEXT DEFAULT NULL)"
+    );
+    dbInstance.run("CREATE INDEX IF NOT EXISTS idx_attachments_note ON attachments(note_id)");
+  }
+
+  function initWasmDb(){
+    if (wasmDb) return Promise.resolve(wasmDb);
+    return loadSqlJsScript().then(function(initSqlJs){
+      var base = window.__SQL_WASM_BASE || './vendor/';
+      return initSqlJs({ locateFile: function(file){ return base + file; } });
+    }).then(function(SQL){
+      wasmSqlMod = SQL;
+      return idbReadBytes();
+    }).then(function(savedBytes){
+      wasmDb = savedBytes ? new wasmSqlMod.Database(new Uint8Array(savedBytes)) : new wasmSqlMod.Database();
+      ensureWasmSchemaAndMigrate(wasmDb);
+      return persistWasmDb();
+    }).then(function(){
+      return wasmDb;
+    });
+  }
+
+  function persistWasmDb(){
+    if (!wasmDb) return Promise.resolve();
+    var bytes = wasmDb.export();
+    return idbWriteBytes(bytes);
+  }
+
+  function wasmQueryObjects(dbInst, sql, params){
+    var stmt = dbInst.prepare(sql);
+    if (params) stmt.bind(params);
+    var out = [];
+    while (stmt.step()) out.push(stmt.getAsObject());
+    stmt.free();
+    return out;
+  }
+
+  function serializeWasmAtt(row){
+    var u8 = row.data_blob instanceof Uint8Array ? row.data_blob : new Uint8Array(row.data_blob || []);
+    return {
+      id: row.id,
+      note_id: row.note_id,
+      kind: row.kind,
+      mime_type: row.mime_type,
+      title: row.title || '',
+      transcript: row.transcript || '',
+      data_b64: uint8ToBase64(u8),
+      duration_sec: Number(row.duration_sec || 0),
+      created_at: row.created_at || '',
+      updated_at: row.updated_at || ''
+    };
+  }
+
+  /* Objeto Store unificado consumido pela UI */
+  var Store = {
+    isDesktopExe: function(){ return Boolean(getPyBridge()); },
+
+    listNotes: function(query){
+      var bridge = getPyBridge();
+      if (bridge && bridge.list_notes) return Promise.resolve(bridge.list_notes(query || ''));
+      return initWasmDb().then(function(db){
+        var q = (query || '').trim().toLowerCase();
+        var rows = wasmQueryObjects(
+          db,
+          "SELECT n.id, n.filename, n.content, n.created_at, n.updated_at, " +
+          "SUM(CASE WHEN a.deleted_at IS NULL AND a.kind='audio' THEN 1 ELSE 0 END) AS audio_count, " +
+          "SUM(CASE WHEN a.deleted_at IS NULL AND a.kind='photo' THEN 1 ELSE 0 END) AS photo_count, " +
+          "SUM(CASE WHEN a.deleted_at IS NULL AND a.kind='drawing' THEN 1 ELSE 0 END) AS drawing_count, " +
+          "GROUP_CONCAT(CASE WHEN a.deleted_at IS NULL THEN a.transcript ELSE '' END, ' ') AS all_transcripts " +
+          "FROM notes n LEFT JOIN attachments a ON a.note_id = n.id " +
+          "WHERE n.deleted_at IS NULL GROUP BY n.id ORDER BY n.updated_at DESC"
+        );
+        var items = [];
+        rows.forEach(function(r){
+          var fn = r.filename || 'minha-nota';
+          var ct = r.content || '';
+          var tr = r.all_transcripts || '';
+          if (q && fn.toLowerCase().indexOf(q) === -1 && ct.toLowerCase().indexOf(q) === -1 && tr.toLowerCase().indexOf(q) === -1) return;
+          items.push({
+            id: r.id,
+            filename: fn,
+            preview: ct.trim().replace(/\s+/g, ' ').slice(0, 110),
+            char_count: ct.length,
+            created_at: r.created_at,
+            updated_at: r.updated_at,
+            audio_count: Number(r.audio_count || 0),
+            photo_count: Number(r.photo_count || 0),
+            drawing_count: Number(r.drawing_count || 0)
+          });
+        });
+        return { ok: true, notes: items, db_path: 'IndexedDB (PWA SQLite)' };
+      });
+    },
+
+    loadNote: function(noteId){
+      var bridge = getPyBridge();
+      if (bridge && bridge.load_note) return Promise.resolve(bridge.load_note(noteId || null));
+      return initWasmDb().then(function(db){
+        var ts = nowIso();
+        var rows = noteId
+          ? wasmQueryObjects(db, "SELECT * FROM notes WHERE id = ? AND deleted_at IS NULL", [noteId])
+          : [];
+        if (!rows.length) {
+          rows = wasmQueryObjects(db, "SELECT * FROM notes WHERE deleted_at IS NULL ORDER BY updated_at DESC LIMIT 1");
+        }
+        var promise = Promise.resolve();
+        if (!rows.length) {
+          var fid = makeUuid();
+          db.run("INSERT INTO notes (id, filename, content, created_at, updated_at, deleted_at) VALUES (?, 'minha-nota', '', ?, ?, NULL)", [fid, ts, ts]);
+          rows = wasmQueryObjects(db, "SELECT * FROM notes WHERE id = ?", [fid]);
+          promise = persistWasmDb();
+        }
+        return promise.then(function(){
+          var r = rows[0];
+          var atts = wasmQueryObjects(db, "SELECT * FROM attachments WHERE note_id = ? AND deleted_at IS NULL ORDER BY created_at ASC", [r.id]);
+          var cnt = wasmQueryObjects(db, "SELECT COUNT(*) AS cnt FROM notes WHERE deleted_at IS NULL")[0].cnt;
+          return {
+            ok: true,
+            id: r.id,
+            filename: r.filename || 'minha-nota',
+            content: r.content || '',
+            created_at: r.created_at || '',
+            updated_at: r.updated_at || '',
+            attachments: atts.map(serializeWasmAtt),
+            note_count: Number(cnt || 1),
+            db_path: 'IndexedDB (PWA SQLite)'
+          };
+        });
+      });
+    },
+
+    createNote: function(filename, content){
+      var bridge = getPyBridge();
+      if (bridge && bridge.create_note) return Promise.resolve(bridge.create_note(filename || 'nova-nota', content || ''));
+      return initWasmDb().then(function(db){
+        var ts = nowIso();
+        var nid = makeUuid();
+        db.run(
+          "INSERT INTO notes (id, filename, content, created_at, updated_at, deleted_at) VALUES (?, ?, ?, ?, ?, NULL)",
+          [nid, cleanFilename(filename || 'nova-nota'), content || '', ts, ts]
+        );
+        return persistWasmDb().then(function(){ return Store.loadNote(nid); });
+      });
+    },
+
+    saveNote: function(filename, content, noteId){
+      var bridge = getPyBridge();
+      if (bridge && bridge.save_note) return Promise.resolve(bridge.save_note(filename, content, noteId || null));
+      return initWasmDb().then(function(db){
+        var ts = nowIso();
+        var safeFn = cleanFilename(filename);
+        var targetId = noteId;
+        if (!targetId) {
+          var cur = wasmQueryObjects(db, "SELECT id FROM notes WHERE deleted_at IS NULL ORDER BY updated_at DESC LIMIT 1");
+          targetId = cur.length ? cur[0].id : makeUuid();
+        }
+        var exists = wasmQueryObjects(db, "SELECT id FROM notes WHERE id = ?", [targetId]);
+        if (exists.length) {
+          db.run("UPDATE notes SET filename = ?, content = ?, updated_at = ?, deleted_at = NULL WHERE id = ?", [safeFn, content || '', ts, targetId]);
+        } else {
+          db.run("INSERT INTO notes (id, filename, content, created_at, updated_at, deleted_at) VALUES (?, ?, ?, ?, ?, NULL)", [targetId, safeFn, content || '', ts, ts]);
+        }
+        return persistWasmDb().then(function(){
+          return { ok: true, id: targetId, filename: safeFn, updated_at: ts };
+        });
+      });
+    },
+
+    deleteNote: function(noteId){
+      var bridge = getPyBridge();
+      if (bridge && bridge.delete_note) return Promise.resolve(bridge.delete_note(noteId));
+      return initWasmDb().then(function(db){
+        var ts = nowIso();
+        db.run("UPDATE notes SET deleted_at = ?, updated_at = ? WHERE id = ?", [ts, ts, noteId]);
+        db.run("UPDATE attachments SET deleted_at = ?, updated_at = ? WHERE note_id = ? AND deleted_at IS NULL", [ts, ts, noteId]);
+        return persistWasmDb().then(function(){ return Store.loadNote(null); });
+      });
+    },
+
+    saveAttachment: function(noteId, kind, mimeType, dataB64, title, transcript, durationSec){
+      var bridge = getPyBridge();
+      if (bridge && bridge.save_attachment) {
+        return Promise.resolve(bridge.save_attachment(noteId, kind, mimeType, dataB64, title || '', transcript || '', Number(durationSec || 0)));
+      }
+      return initWasmDb().then(function(db){
+        var ts = nowIso();
+        var aid = makeUuid();
+        var rawU8 = base64ToUint8(dataB64);
+        db.run(
+          "INSERT INTO attachments (id, note_id, kind, mime_type, title, transcript, data_blob, duration_sec, created_at, updated_at, deleted_at) " +
+          "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)",
+          [aid, noteId, kind, mimeType, title || '', transcript || '', rawU8, Number(durationSec || 0), ts, ts]
+        );
+        db.run("UPDATE notes SET updated_at = ? WHERE id = ?", [ts, noteId]);
+        var row = wasmQueryObjects(db, "SELECT * FROM attachments WHERE id = ?", [aid])[0];
+        return persistWasmDb().then(function(){
+          return { ok: true, attachment: serializeWasmAtt(row) };
+        });
+      });
+    },
+
+    updateAttachment: function(attId, title, transcript){
+      var bridge = getPyBridge();
+      if (bridge && bridge.update_attachment) return Promise.resolve(bridge.update_attachment(attId, title, transcript));
+      return initWasmDb().then(function(db){
+        var ts = nowIso();
+        var rows = wasmQueryObjects(db, "SELECT * FROM attachments WHERE id = ?", [attId]);
+        if (!rows.length) return { ok: false };
+        var r = rows[0];
+        var nt = (title === null || title === undefined) ? r.title : title;
+        var ntr = (transcript === null || transcript === undefined) ? r.transcript : transcript;
+        db.run("UPDATE attachments SET title = ?, transcript = ?, updated_at = ? WHERE id = ?", [nt, ntr, ts, attId]);
+        db.run("UPDATE notes SET updated_at = ? WHERE id = ?", [ts, r.note_id]);
+        var updated = wasmQueryObjects(db, "SELECT * FROM attachments WHERE id = ?", [attId])[0];
+        return persistWasmDb().then(function(){
+          return { ok: true, attachment: serializeWasmAtt(updated) };
+        });
+      });
+    },
+
+    deleteAttachment: function(attId){
+      var bridge = getPyBridge();
+      if (bridge && bridge.delete_attachment) return Promise.resolve(bridge.delete_attachment(attId));
+      return initWasmDb().then(function(db){
+        var ts = nowIso();
+        var rows = wasmQueryObjects(db, "SELECT note_id FROM attachments WHERE id = ?", [attId]);
+        db.run("UPDATE attachments SET deleted_at = ?, updated_at = ? WHERE id = ?", [ts, ts, attId]);
+        if (rows.length) db.run("UPDATE notes SET updated_at = ? WHERE id = ?", [ts, rows[0].note_id]);
+        return persistWasmDb().then(function(){ return { ok: true, id: attId }; });
+      });
+    },
+
+    exportDbUint8: function(){
+      var bridge = getPyBridge();
+      if (bridge && bridge.export_db_b64) {
+        return Promise.resolve(bridge.export_db_b64()).then(function(res){
+          return base64ToUint8(res.data_b64);
+        });
+      }
+      return initWasmDb().then(function(db){ return db.export(); });
+    },
+
+    buildPerNoteFolderBundles: function(){
+      return Store.listNotes('').then(function(listRes){
+        var notesMeta = (listRes && listRes.notes) || [];
+        return Promise.all(notesMeta.map(function(nm){
+          return Store.loadNote(nm.id);
+        }));
+      }).then(function(fullNotes){
+        var usedFolders = {};
+        return fullNotes.map(function(n){
+          var baseSlug = cleanFilename(n.filename);
+          var folderName = baseSlug;
+          if (usedFolders[folderName]) {
+            folderName = baseSlug + '-' + String(n.id).slice(0, 6);
+          }
+          usedFolders[folderName] = true;
+
+          var txtName = baseSlug + '.txt';
+          var enc = new TextEncoder();
+          var files = [];
+          files.push({
+            name: txtName,
+            mime: 'text/plain;charset=utf-8',
+            bytes: enc.encode(n.content || ''),
+            updatedAt: n.updated_at || ''
+          });
+
+          var attManifest = [];
+          (n.attachments || []).forEach(function(a){
+            var prefix = a.kind === 'audio' ? 'audio' : (a.kind === 'drawing' ? 'desenho' : 'foto');
+            var slug = cleanFilename(a.title || prefix);
+            if (slug.indexOf(prefix + '-') === 0) slug = slug.slice(prefix.length + 1) || prefix;
+            var m = String(a.mime_type || '').toLowerCase();
+            var ext = m.indexOf('webp') !== -1 ? '.webp'
+                    : m.indexOf('png') !== -1 ? '.png'
+                    : (m.indexOf('jpg') !== -1 || m.indexOf('jpeg') !== -1) ? '.jpg'
+                    : (m.indexOf('mp4') !== -1 || m.indexOf('m4a') !== -1) ? '.mp4'
+                    : m.indexOf('ogg') !== -1 ? '.ogg'
+                    : (a.kind === 'audio' ? '.webm' : '.webp');
+            var fname = prefix + '-' + slug + '-' + String(a.id).slice(0, 6) + ext;
+            files.push({
+              name: fname,
+              mime: a.mime_type || 'application/octet-stream',
+              bytes: base64ToUint8(a.data_b64),
+              updatedAt: a.updated_at || n.updated_at || ''
+            });
+
+            var trText = (a.transcript || '').trim();
+            var trFile = '';
+            if (a.kind === 'audio' && trText) {
+              trFile = fname.replace(/\.[^.]+$/, '') + '.transcricao.txt';
+              files.push({
+                name: trFile,
+                mime: 'text/plain;charset=utf-8',
+                bytes: enc.encode(trText),
+                updatedAt: a.updated_at || n.updated_at || ''
+              });
+            }
+
+            attManifest.push({
+              id: a.id,
+              kind: a.kind,
+              file: fname,
+              transcript_file: trFile,
+              mime_type: a.mime_type,
+              title: a.title || '',
+              transcript: a.transcript || '',
+              duration_sec: Number(a.duration_sec || 0),
+              created_at: a.created_at || '',
+              updated_at: a.updated_at || ''
+            });
+          });
+
+          var metaJson = JSON.stringify({
+            id: n.id,
+            filename: baseSlug,
+            folder: folderName,
+            text_file: txtName,
+            created_at: n.created_at || '',
+            updated_at: n.updated_at || '',
+            attachments: attManifest
+          }, null, 2);
+
+          files.push({
+            name: 'nota.json',
+            mime: 'application/json;charset=utf-8',
+            bytes: enc.encode(metaJson),
+            updatedAt: n.updated_at || ''
+          });
+
+          return {
+            noteId: n.id,
+            folderName: folderName,
+            updatedAt: n.updated_at || '',
+            files: files
+          };
+        });
+      });
+    },
+
+    mergeExternalDbUint8: function(u8){
+      var bridge = getPyBridge();
+      if (bridge && bridge.merge_external_db_b64) {
+        return Promise.resolve(bridge.merge_external_db_b64(uint8ToBase64(u8)));
+      }
+      return initWasmDb().then(function(localDb){
+        var extDb = new wasmSqlMod.Database(u8);
+        var mergedNotes = 0, mergedAtts = 0;
+        try {
+          ensureWasmSchemaAndMigrate(extDb);
+          var extNotes = wasmQueryObjects(extDb, "SELECT * FROM notes");
+          extNotes.forEach(function(en){
+            var ln = wasmQueryObjects(localDb, "SELECT updated_at FROM notes WHERE id = ?", [en.id]);
+            if (!ln.length || String(en.updated_at || '') > String(ln[0].updated_at || '')) {
+              if (ln.length) {
+                localDb.run(
+                  "UPDATE notes SET filename=?, content=?, created_at=?, updated_at=?, deleted_at=? WHERE id=?",
+                  [en.filename, en.content, en.created_at, en.updated_at, en.deleted_at, en.id]
+                );
+              } else {
+                localDb.run(
+                  "INSERT INTO notes (id, filename, content, created_at, updated_at, deleted_at) VALUES (?, ?, ?, ?, ?, ?)",
+                  [en.id, en.filename, en.content, en.created_at, en.updated_at, en.deleted_at]
+                );
+              }
+              mergedNotes++;
+            }
+          });
+          var extAtts = wasmQueryObjects(extDb, "SELECT * FROM attachments");
+          extAtts.forEach(function(ea){
+            var la = wasmQueryObjects(localDb, "SELECT updated_at FROM attachments WHERE id = ?", [ea.id]);
+            if (!la.length || String(ea.updated_at || '') > String(la[0].updated_at || '')) {
+              var blob = ea.data_blob instanceof Uint8Array ? ea.data_blob : new Uint8Array(ea.data_blob || []);
+              if (la.length) {
+                localDb.run(
+                  "UPDATE attachments SET note_id=?, kind=?, mime_type=?, title=?, transcript=?, data_blob=?, duration_sec=?, created_at=?, updated_at=?, deleted_at=? WHERE id=?",
+                  [ea.note_id, ea.kind, ea.mime_type, ea.title, ea.transcript, blob, ea.duration_sec, ea.created_at, ea.updated_at, ea.deleted_at, ea.id]
+                );
+              } else {
+                localDb.run(
+                  "INSERT INTO attachments (id, note_id, kind, mime_type, title, transcript, data_blob, duration_sec, created_at, updated_at, deleted_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                  [ea.id, ea.note_id, ea.kind, ea.mime_type, ea.title, ea.transcript, blob, ea.duration_sec, ea.created_at, ea.updated_at, ea.deleted_at]
+                );
+              }
+              mergedAtts++;
+            }
+          });
+        } finally {
+          extDb.close();
+        }
+        return persistWasmDb().then(function(){
+          return { ok: true, merged_notes: mergedNotes, merged_attachments: mergedAtts };
+        });
+      });
+    },
+
+    transcribeGroq: function(audioB64, mimeType, apiKey){
+      var bridge = getPyBridge();
+      if (bridge && bridge.transcribe_groq) {
+        return Promise.resolve(bridge.transcribe_groq(audioB64, mimeType, apiKey, 'pt'));
+      }
+      var u8 = base64ToUint8(audioB64);
+      var ext = (mimeType || '').indexOf('mp4') !== -1 ? 'mp4' : 'webm';
+      var fd = new FormData();
+      fd.append('file', new Blob([u8], { type: mimeType || 'audio/webm' }), 'audio.' + ext);
+      fd.append('model', 'whisper-large-v3-turbo');
+      fd.append('language', 'pt');
+      fd.append('response_format', 'json');
+      return fetch('https://api.groq.com/openai/v1/audio/transcriptions', {
+        method: 'POST',
+        headers: { 'Authorization': 'Bearer ' + apiKey.trim() },
+        body: fd
+      }).then(function(r){
+        return r.json().then(function(j){
+          if (!r.ok) return { ok: false, error: (j.error && j.error.message) || ('HTTP ' + r.status) };
+          return { ok: true, text: (j.text || '').trim() };
+        });
+      }).catch(function(err){ return { ok: false, error: String(err) }; });
+    }
+  };
+
+  /* =====================================================================
+   * ELEMENTOS E ESTADO DO EDITOR
+   * ===================================================================== */
+  var note = document.getElementById('note');
+  var filenameInput = document.getElementById('filename');
+  var gutter = document.getElementById('gutter');
+  var charCount = document.getElementById('charCount');
+  var wordCount = document.getElementById('wordCount');
+  var lineCount = document.getElementById('lineCount');
+  var readTime = document.getElementById('readTime');
+  var statusText = document.getElementById('statusText');
+  var statusDot = document.getElementById('statusDot');
+  var feedback = document.getElementById('feedback');
+  var shell = document.getElementById('editorShell');
+  var confirmBar = document.getElementById('confirmBar');
+  var notesCountBadge = document.getElementById('notesCountBadge');
+
+  var currentNoteId = null;
+  var currentAttachments = [];
+  var isHydrating = false;
+  var hasDirtyChanges = false;
+  var autoSaveTimer = null;
+  var AUTOSAVE_DELAY = 800;
+  var feedbackTimer = null;
+  var pendingConfirmAction = null;
+
+  var fontSize = 17;
+  var fonts = [
+    { id:'serif', label:'Serif', size:17 },
+    { id:'mono', label:'Mono', size:16 },
+    { id:'sans', label:'Sans', size:16 }
+  ];
+  var fontIdx = 0;
+
+  function showFeedback(msg){
+    feedback.textContent = msg;
+    if (feedbackTimer) clearTimeout(feedbackTimer);
+    feedbackTimer = setTimeout(function(){ feedback.textContent = ''; }, 3500);
+  }
+
+  function updateStatsAndGutter(preserveStatus){
+    var txt = note.value;
+    var chars = txt.length;
+    var words = txt.trim() ? txt.trim().split(/\s+/).filter(Boolean).length : 0;
+    var lines = txt ? txt.split('\n').length : 1;
+    charCount.textContent = chars.toLocaleString('pt-BR');
+    wordCount.textContent = words.toLocaleString('pt-BR');
+    lineCount.textContent = lines.toLocaleString('pt-BR');
+    document.getElementById('charLabel').textContent = chars === 1 ? 'caractere' : 'caracteres';
+    document.getElementById('wordLabel').textContent = words === 1 ? 'palavra' : 'palavras';
+    document.getElementById('lineLabel').textContent = lines === 1 ? 'linha' : 'linhas';
+    var mins = words ? Math.max(1, Math.ceil(words / 200)) : 0;
+    readTime.textContent = mins + ' min';
+
+    var arr = [];
+    for (var i = 1; i <= lines; i++) arr.push(i);
+    gutter.textContent = arr.join('\n');
+    gutter.scrollTop = note.scrollTop;
+
+    if (!preserveStatus) {
+      statusText.textContent = 'Salvando automaticamente…';
+      statusDot.className = 'dot';
+    }
+  }
+
+  function performAutoSave(){
+    if (autoSaveTimer) { clearTimeout(autoSaveTimer); autoSaveTimer = null; }
+    var fname = cleanFilename(filenameInput.value);
+    var content = note.value;
+    hasDirtyChanges = false;
+    return Store.saveNote(fname, content, currentNoteId).then(function(res){
+      if (res && res.ok) {
+        currentNoteId = res.id;
+        try { localStorage.setItem(LS_ACTIVE_NOTE_KEY, currentNoteId); } catch (e) {}
+        var hasContentOrAtt = content.length > 0 || currentAttachments.length > 0;
+        statusText.textContent = hasContentOrAtt ? 'Salvo automaticamente' : 'Pronto para escrever';
+        statusDot.className = hasContentOrAtt ? 'dot ok' : 'dot';
+      }
+      return res;
+    });
+  }
+
+  function scheduleAutoSave(){
+    if (isHydrating) return;
+    hasDirtyChanges = true;
+    statusText.textContent = 'Salvando automaticamente…';
+    statusDot.className = 'dot';
+    if (autoSaveTimer) clearTimeout(autoSaveTimer);
+    autoSaveTimer = setTimeout(performAutoSave, AUTOSAVE_DELAY);
+  }
+
+  function flushIfDirty(){
+    if (hasDirtyChanges) return performAutoSave();
+    return Promise.resolve();
+  }
+
+  /* =====================================================================
+   * RENDERIZAÇÃO DOS ANEXOS DA NOTA (ÁUDIOS, FOTOS E DESENHOS)
+   * ===================================================================== */
+  var attachmentsPanel = document.getElementById('attachmentsPanel');
+  var audioListEl = document.getElementById('audioAttachmentsList');
+  var visualGridEl = document.getElementById('visualAttachmentsGrid');
+  var attachmentsHeaderTitle = document.getElementById('attachmentsHeaderTitle');
+
+  function insertTextAtCursor(textToInsert){
+    if (!textToInsert) return;
+    var start = note.selectionStart || note.value.length;
+    var end = note.selectionEnd || note.value.length;
+    var before = note.value.slice(0, start);
+    var after = note.value.slice(end);
+    var prefix = (before && !before.endsWith('\n') && !before.endsWith(' ')) ? '\n\n' : '';
+    note.value = before + prefix + textToInsert + after;
+    updateStatsAndGutter();
+    scheduleAutoSave();
+    note.focus();
+  }
+
+  function renderAttachments(){
+    audioListEl.innerHTML = '';
+    visualGridEl.innerHTML = '';
+
+    var audios = currentAttachments.filter(function(a){ return a.kind === 'audio'; });
+    var visuals = currentAttachments.filter(function(a){ return a.kind === 'photo' || a.kind === 'drawing'; });
+
+    if (!currentAttachments.length) {
+      attachmentsPanel.hidden = true;
+      return;
+    }
+    attachmentsPanel.hidden = false;
+    attachmentsHeaderTitle.textContent = 'Anexos desta nota (' + currentAttachments.length + ')';
+
+    audioListEl.hidden = audios.length === 0;
+    audios.forEach(function(att, idx){
+      var card = document.createElement('div');
+      card.className = 'audio-card';
+      var dataUrl = 'data:' + (att.mime_type || 'audio/webm') + ';base64,' + att.data_b64;
+
+      var top = document.createElement('div');
+      top.className = 'audio-card-top';
+      var meta = document.createElement('div');
+      meta.className = 'audio-meta';
+      meta.innerHTML = '🎤 ' + (att.title || ('Gravação ' + (idx + 1))) +
+        ' <span>· ' + formatDuration(att.duration_sec) + ' · ' + formatDateShort(att.created_at) + '</span>';
+
+      var actions = document.createElement('div');
+      actions.className = 'mini-actions';
+
+      var delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'btn-mini danger';
+      delBtn.textContent = 'Excluir';
+      delBtn.addEventListener('click', function(){
+        Store.deleteAttachment(att.id).then(function(){
+          currentAttachments = currentAttachments.filter(function(x){ return x.id !== att.id; });
+          renderAttachments();
+          refreshNotesBadge();
+          showFeedback('Áudio removido da nota.');
+        });
+      });
+      actions.appendChild(delBtn);
+      top.appendChild(meta);
+      top.appendChild(actions);
+
+      var player = document.createElement('audio');
+      player.controls = true;
+      player.src = dataUrl;
+
+      var tBox = document.createElement('div');
+      tBox.className = 'transcript-box';
+      var tLabel = document.createElement('label');
+      tLabel.textContent = 'Transcrição vinculada ao áudio';
+      var tArea = document.createElement('textarea');
+      tArea.value = att.transcript || '';
+      tArea.placeholder = 'Sem transcrição — digite aqui ou use Groq Whisper…';
+
+      var tTimer = null;
+      tArea.addEventListener('input', function(){
+        att.transcript = tArea.value;
+        if (tTimer) clearTimeout(tTimer);
+        tTimer = setTimeout(function(){
+          Store.updateAttachment(att.id, att.title, tArea.value);
+        }, 700);
+      });
+
+      var tBtns = document.createElement('div');
+      tBtns.className = 'mini-actions';
+      var insBtn = document.createElement('button');
+      insBtn.type = 'button';
+      insBtn.className = 'btn-mini';
+      insBtn.textContent = '↳ Inserir transcrição na nota';
+      insBtn.addEventListener('click', function(){
+        if (!tArea.value.trim()) { showFeedback('Não há texto na transcrição para inserir.'); return; }
+        insertTextAtCursor(tArea.value.trim());
+        showFeedback('Transcrição inserida no texto da nota.');
+      });
+      tBtns.appendChild(insBtn);
+
+      var groqKey = (getSettings().groqApiKey || '').trim();
+      if (groqKey) {
+        var groqBtn = document.createElement('button');
+        groqBtn.type = 'button';
+        groqBtn.className = 'btn-mini';
+        groqBtn.textContent = '✨ Transcrever via Groq';
+        groqBtn.addEventListener('click', function(){
+          groqBtn.disabled = true;
+          groqBtn.textContent = 'Transcrevendo…';
+          Store.transcribeGroq(att.data_b64, att.mime_type, groqKey).then(function(res){
+            groqBtn.disabled = false;
+            groqBtn.textContent = '✨ Transcrever via Groq';
+            if (res && res.ok) {
+              tArea.value = res.text;
+              att.transcript = res.text;
+              Store.updateAttachment(att.id, att.title, res.text);
+              showFeedback('Transcrição Groq Whisper concluída!');
+            } else {
+              showFeedback('Falha Groq: ' + ((res && res.error) || 'verifique sua chave'));
+            }
+          });
+        });
+        tBtns.appendChild(groqBtn);
+      }
+
+      tBox.appendChild(tLabel);
+      tBox.appendChild(tArea);
+      tBox.appendChild(tBtns);
+
+      card.appendChild(top);
+      card.appendChild(player);
+      card.appendChild(tBox);
+      audioListEl.appendChild(card);
+    });
+
+    visualGridEl.hidden = visuals.length === 0;
+    visuals.forEach(function(att, idx){
+      var card = document.createElement('div');
+      card.className = 'visual-card';
+      var srcUrl = 'data:' + (att.mime_type || 'image/webp') + ';base64,' + att.data_b64;
+      var labelTitle = att.title || (att.kind === 'drawing' ? ('Desenho ' + (idx + 1)) : ('Foto ' + (idx + 1)));
+
+      var thumbWrap = document.createElement('div');
+      thumbWrap.className = 'visual-thumb-wrap';
+      var img = document.createElement('img');
+      img.src = srcUrl;
+      img.alt = labelTitle;
+      img.loading = 'lazy';
+      thumbWrap.appendChild(img);
+      thumbWrap.addEventListener('click', function(){
+        document.getElementById('lightboxTitle').textContent = (att.kind === 'drawing' ? '🎨 ' : '📷 ') + labelTitle;
+        document.getElementById('lightboxImg').src = srcUrl;
+        document.getElementById('lightboxDialog').showModal();
+      });
+
+      var foot = document.createElement('div');
+      foot.className = 'visual-card-foot';
+      var titleSpan = document.createElement('span');
+      titleSpan.className = 'visual-card-title';
+      titleSpan.textContent = (att.kind === 'drawing' ? '🎨 ' : '📷 ') + labelTitle;
+
+      var delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'note-del-btn';
+      delBtn.title = 'Remover imagem';
+      delBtn.setAttribute('aria-label', 'Remover ' + labelTitle);
+      delBtn.textContent = '✕';
+      delBtn.addEventListener('click', function(){
+        Store.deleteAttachment(att.id).then(function(){
+          currentAttachments = currentAttachments.filter(function(x){ return x.id !== att.id; });
+          renderAttachments();
+          refreshNotesBadge();
+          showFeedback('Imagem removida da nota.');
+        });
+      });
+
+      foot.appendChild(titleSpan);
+      foot.appendChild(delBtn);
+      card.appendChild(thumbWrap);
+      card.appendChild(foot);
+      visualGridEl.appendChild(card);
+    });
+  }
+
+  function hydrateEditor(data){
+    if (!data) return;
+    isHydrating = true;
+    currentNoteId = data.id;
+    try { localStorage.setItem(LS_ACTIVE_NOTE_KEY, currentNoteId); } catch (e) {}
+    filenameInput.value = data.filename || 'minha-nota';
+    note.value = typeof data.content === 'string' ? data.content : '';
+    currentAttachments = Array.isArray(data.attachments) ? data.attachments : [];
+    if (typeof data.note_count === 'number') {
+      notesCountBadge.textContent = String(data.note_count);
+    }
+    updateStatsAndGutter(true);
+    renderAttachments();
+    var hasData = note.value.length > 0 || currentAttachments.length > 0;
+    statusText.textContent = hasData ? 'Salvo automaticamente' : 'Pronto para escrever';
+    statusDot.className = hasData ? 'dot ok' : 'dot';
+    isHydrating = false;
+  }
+
+  function refreshNotesBadge(){
+    Store.listNotes('').then(function(res){
+      if (res && res.ok) notesCountBadge.textContent = String(res.notes.length);
+    });
+  }
+
+  /* =====================================================================
+   * GAVETA DE MÚLTIPLAS NOTAS (Scroll-Snap Top-Layer Drawer)
+   * ===================================================================== */
+  var notesDrawer = document.getElementById('notesDrawer');
+  var drawerScroller = document.getElementById('drawerScroller');
+  var drawerSheet = document.getElementById('drawerSheet');
+  var notesDrawerBtn = document.getElementById('notesDrawerBtn');
+  var notesSearchInput = document.getElementById('notesSearchInput');
+  var notesListContainer = document.getElementById('notesListContainer');
+
+  if (!window.CSS || !CSS.supports('animation-timeline: scroll()')) {
+    drawerScroller.addEventListener('scroll', function(){
+      var w = drawerSheet.offsetWidth || 1;
+      var ratio = Math.max(0, Math.min(1, 1 - drawerScroller.scrollLeft / w));
+      notesDrawer.style.setProperty('--drawer-backdrop', String(ratio));
+    });
+  }
+
+  function renderDrawerNotesList(query){
+    return Store.listNotes(query || '').then(function(res){
+      notesListContainer.innerHTML = '';
+      if (!res || !res.ok) return;
+      if (!query) notesCountBadge.textContent = String(res.notes.length);
+
+      if (!res.notes.length) {
+        var emptyLi = document.createElement('li');
+        emptyLi.style.cssText = 'padding:18px; text-align:center; color:var(--muted); font-size:14px;';
+        emptyLi.textContent = 'Nenhuma nota encontrada.';
+        notesListContainer.appendChild(emptyLi);
+        return;
+      }
+
+      res.notes.forEach(function(item){
+        var li = document.createElement('li');
+        li.className = 'note-item' + (item.id === currentNoteId ? ' active' : '');
+
+        var head = document.createElement('div');
+        head.className = 'note-item-head';
+        var title = document.createElement('span');
+        title.className = 'note-item-title';
+        title.textContent = item.filename;
+
+        var delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'note-del-btn';
+        delBtn.title = 'Excluir nota';
+        delBtn.setAttribute('aria-label', 'Excluir nota ' + item.filename);
+        delBtn.textContent = '🗑';
+        delBtn.addEventListener('click', function(ev){
+          ev.stopPropagation();
+          Store.deleteNote(item.id).then(function(nextNote){
+            hydrateEditor(nextNote);
+            renderDrawerNotesList(notesSearchInput.value);
+            showFeedback('Nota "' + item.filename + '" excluída.');
+          });
+        });
+
+        head.appendChild(title);
+        head.appendChild(delBtn);
+
+        var prev = document.createElement('div');
+        prev.className = 'note-item-preview';
+        prev.textContent = item.preview || 'Nota sem texto…';
+
+        var meta = document.createElement('div');
+        meta.className = 'note-item-meta';
+        var dateSpan = document.createElement('span');
+        dateSpan.textContent = formatDateShort(item.updated_at) + ' · ' + item.char_count + ' car.';
+
+        var badges = document.createElement('span');
+        badges.className = 'note-badges';
+        var bParts = [];
+        if (item.audio_count) bParts.push('🎤 ' + item.audio_count);
+        if (item.photo_count) bParts.push('📷 ' + item.photo_count);
+        if (item.drawing_count) bParts.push('🎨 ' + item.drawing_count);
+        badges.textContent = bParts.join('  ');
+
+        meta.appendChild(dateSpan);
+        meta.appendChild(badges);
+
+        li.appendChild(head);
+        li.appendChild(prev);
+        li.appendChild(meta);
+
+        li.addEventListener('click', function(){
+          flushIfDirty().then(function(){
+            return Store.loadNote(item.id);
+          }).then(function(loaded){
+            hydrateEditor(loaded);
+            closeNotesDrawer();
+          });
+        });
+
+        notesListContainer.appendChild(li);
+      });
+    });
+  }
+
+  function openNotesDrawer(){
+    flushIfDirty().then(function(){
+      return renderDrawerNotesList(notesSearchInput.value);
+    }).then(function(){
+      if (!notesDrawer.open) notesDrawer.showModal();
+      notesDrawerBtn.setAttribute('aria-expanded', 'true');
+      notesDrawer.style.setProperty('--drawer-backdrop', '1');
+      drawerScroller.scrollTo({ left: 0, behavior: 'instant' });
+    });
+  }
+
+  function closeNotesDrawer(){
+    if (!notesDrawer.open) return;
+    notesDrawer.close();
+    notesDrawerBtn.setAttribute('aria-expanded', 'false');
+  }
+
+  notesDrawerBtn.addEventListener('click', openNotesDrawer);
+  document.getElementById('closeDrawerBtn').addEventListener('click', closeNotesDrawer);
+  notesDrawer.addEventListener('click', function(e){
+    if (!drawerSheet.contains(e.target)) closeNotesDrawer();
+  });
+  notesDrawer.addEventListener('close', function(){
+    notesDrawerBtn.setAttribute('aria-expanded', 'false');
+  });
+  notesSearchInput.addEventListener('input', function(){
+    renderDrawerNotesList(notesSearchInput.value);
+  });
+
+  function createNewNoteFlow(){
+    flushIfDirty().then(function(){
+      return Store.createNote('nova-nota', '');
+    }).then(function(created){
+      hydrateEditor(created);
+      closeNotesDrawer();
+      filenameInput.focus();
+      filenameInput.select();
+      showFeedback('Nova nota criada.');
+    });
+  }
+  document.getElementById('newNoteTopBtn').addEventListener('click', createNewNoteFlow);
+  document.getElementById('drawerNewNoteBtn').addEventListener('click', createNewNoteFlow);
+
+  /* =====================================================================
+   * FOTOS / CÂMERA / COLAR CTRL+V / DRAG & DROP (Compressão WebP)
+   * ===================================================================== */
+  function compressImageFileToWebP(file, maxDim, quality){
+    maxDim = maxDim || 1440;
+    quality = quality || 0.82;
+    return new Promise(function(resolve, reject){
+      var reader = new FileReader();
+      reader.onerror = reject;
+      reader.onload = function(){
+        var img = new Image();
+        img.onerror = reject;
+        img.onload = function(){
+          var w = img.naturalWidth || img.width;
+          var h = img.naturalHeight || img.height;
+          if (w > maxDim || h > maxDim) {
+            var scale = Math.min(maxDim / w, maxDim / h);
+            w = Math.max(1, Math.round(w * scale));
+            h = Math.max(1, Math.round(h * scale));
+          }
+          var cv = document.createElement('canvas');
+          cv.width = w; cv.height = h;
+          var ctx = cv.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          var dataUrl = cv.toDataURL('image/webp', quality);
+          var mime = 'image/webp';
+          if (dataUrl.indexOf('data:image/webp') !== 0) {
+            dataUrl = cv.toDataURL('image/jpeg', quality);
+            mime = 'image/jpeg';
+          }
+          resolve({ mime: mime, b64: dataUrl.split(',')[1] });
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function addImageFilesToCurrentNote(fileList){
+    var files = Array.prototype.slice.call(fileList || []).filter(function(f){
+      return f && f.type && f.type.indexOf('image/') === 0;
+    });
+    if (!files.length) return;
+    showFeedback('Comprimindo e salvando imagem na nota…');
+    flushIfDirty().then(function(){
+      return files.reduce(function(chain, file){
+        return chain.then(function(){
+          return compressImageFileToWebP(file, 1440, 0.82);
+        }).then(function(compressed){
+          var cleanTitle = (file.name || 'Foto').replace(/\.[^.]+$/, '');
+          return Store.saveAttachment(currentNoteId, 'photo', compressed.mime, compressed.b64, cleanTitle, '', 0);
+        }).then(function(res){
+          if (res && res.ok && res.attachment) currentAttachments.push(res.attachment);
+        });
+      }, Promise.resolve());
+    }).then(function(){
+      renderAttachments();
+      refreshNotesBadge();
+      statusText.textContent = 'Salvo automaticamente';
+      statusDot.className = 'dot ok';
+      showFeedback(files.length > 1 ? (files.length + ' fotos salvas na nota.') : 'Foto salva na nota.');
+    }).catch(function(){
+      showFeedback('Não foi possível processar a imagem.');
+    });
+  }
+
+  var photoInput = document.getElementById('photoInput');
+  document.getElementById('addPhotoBtn').addEventListener('click', function(){
+    photoInput.value = '';
+    photoInput.click();
+  });
+  photoInput.addEventListener('change', function(){
+    if (photoInput.files && photoInput.files.length) addImageFilesToCurrentNote(photoInput.files);
+  });
+
+  document.addEventListener('paste', function(e){
+    var items = (e.clipboardData && e.clipboardData.items) || [];
+    var imgs = [];
+    for (var i = 0; i < items.length; i++) {
+      if (items[i].type && items[i].type.indexOf('image/') === 0) {
+        var f = items[i].getAsFile();
+        if (f) imgs.push(f);
+      }
+    }
+    if (imgs.length) {
+      e.preventDefault();
+      addImageFilesToCurrentNote(imgs);
+    }
+  });
+
+  shell.addEventListener('dragover', function(e){
+    e.preventDefault();
+    shell.classList.add('drag-over');
+  });
+  shell.addEventListener('dragleave', function(){ shell.classList.remove('drag-over'); });
+  shell.addEventListener('drop', function(e){
+    e.preventDefault();
+    shell.classList.remove('drag-over');
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+      addImageFilesToCurrentNote(e.dataTransfer.files);
+    }
+  });
+
+  /* =====================================================================
+   * QUADRO DE DESENHO DIGITAL (<canvas> HiDPI + PointerEvents + Undo)
+   * ===================================================================== */
+  var drawDialog = document.getElementById('drawDialog');
+  var drawCanvas = document.getElementById('drawCanvas');
+  var drawCtx = drawCanvas.getContext('2d');
+  var drawColor = '#1b1815';
+  var drawSize = 5;
+  var drawEraser = false;
+  var isDrawing = false;
+  var drawHistory = [];
+  var hasDrawnStrokes = false;
+
+  function fillCanvasPaper(){
+    drawCtx.save();
+    drawCtx.setTransform(1, 0, 0, 1, 0, 0);
+    drawCtx.fillStyle = '#fdfcf9';
+    drawCtx.fillRect(0, 0, drawCanvas.width, drawCanvas.height);
+    drawCtx.restore();
+  }
+
+  function pushDrawUndoSnapshot(){
+    if (drawHistory.length >= 25) drawHistory.shift();
+    drawHistory.push(drawCtx.getImageData(0, 0, drawCanvas.width, drawCanvas.height));
+  }
+
+  function resetDrawingBoard(){
+    var rect = drawCanvas.getBoundingClientRect();
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w = Math.max(600, Math.round((rect.width || 760) * dpr));
+    var h = Math.max(360, Math.round((rect.height || 420) * dpr));
+    drawCanvas.width = w;
+    drawCanvas.height = h;
+    drawCtx.scale(dpr, dpr);
+    drawCtx.lineCap = 'round';
+    drawCtx.lineJoin = 'round';
+    fillCanvasPaper();
+    drawHistory = [];
+    pushDrawUndoSnapshot();
+    hasDrawnStrokes = false;
+  }
+
+  function getCanvasPos(ev){
+    var r = drawCanvas.getBoundingClientRect();
+    return { x: ev.clientX - r.left, y: ev.clientY - r.top };
+  }
+
+  drawCanvas.addEventListener('pointerdown', function(ev){
+    ev.preventDefault();
+    drawCanvas.setPointerCapture(ev.pointerId);
+    isDrawing = true;
+    hasDrawnStrokes = true;
+    var p = getCanvasPos(ev);
+    drawCtx.beginPath();
+    drawCtx.strokeStyle = drawEraser ? '#fdfcf9' : drawColor;
+    drawCtx.lineWidth = drawEraser ? drawSize * 3.2 : drawSize;
+    drawCtx.moveTo(p.x, p.y);
+    drawCtx.lineTo(p.x + 0.01, p.y + 0.01);
+    drawCtx.stroke();
+  });
+  drawCanvas.addEventListener('pointermove', function(ev){
+    if (!isDrawing) return;
+    ev.preventDefault();
+    var p = getCanvasPos(ev);
+    drawCtx.lineTo(p.x, p.y);
+    drawCtx.stroke();
+  });
+  function endStroke(ev){
+    if (!isDrawing) return;
+    isDrawing = false;
+    try { drawCanvas.releasePointerCapture(ev.pointerId); } catch (e) {}
+    pushDrawUndoSnapshot();
+  }
+  drawCanvas.addEventListener('pointerup', endStroke);
+  drawCanvas.addEventListener('pointercancel', endStroke);
+
+  document.querySelectorAll('.swatch').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      drawEraser = false;
+      document.getElementById('drawEraserBtn').setAttribute('aria-pressed', 'false');
+      drawColor = btn.getAttribute('data-color');
+      document.querySelectorAll('.swatch').forEach(function(b){ b.setAttribute('aria-pressed', 'false'); });
+      btn.setAttribute('aria-pressed', 'true');
+    });
+  });
+
+  document.querySelectorAll('.draw-size-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      drawSize = Number(btn.getAttribute('data-size')) || 5;
+      document.querySelectorAll('.draw-size-btn').forEach(function(b){ b.setAttribute('aria-pressed', 'false'); });
+      btn.setAttribute('aria-pressed', 'true');
+    });
+  });
+
+  document.getElementById('drawEraserBtn').addEventListener('click', function(){
+    drawEraser = !drawEraser;
+    this.setAttribute('aria-pressed', drawEraser ? 'true' : 'false');
+  });
+
+  document.getElementById('drawUndoBtn').addEventListener('click', function(){
+    if (drawHistory.length > 1) {
+      drawHistory.pop();
+      var prev = drawHistory[drawHistory.length - 1];
+      drawCtx.putImageData(prev, 0, 0);
+    }
+  });
+
+  document.getElementById('drawClearBtn').addEventListener('click', function(){
+    fillCanvasPaper();
+    pushDrawUndoSnapshot();
+    hasDrawnStrokes = false;
+  });
+
+  document.getElementById('openDrawBtn').addEventListener('click', function(){
+    drawDialog.showModal();
+    requestAnimationFrame(resetDrawingBoard);
+  });
+  document.getElementById('closeDrawDialogBtn').addEventListener('click', function(){ drawDialog.close(); });
+  document.getElementById('cancelDrawBtn').addEventListener('click', function(){ drawDialog.close(); });
+
+  document.getElementById('saveDrawBtn').addEventListener('click', function(){
+    var dataUrl = drawCanvas.toDataURL('image/webp', 0.86);
+    var mime = 'image/webp';
+    if (dataUrl.indexOf('data:image/webp') !== 0) {
+      dataUrl = drawCanvas.toDataURL('image/png');
+      mime = 'image/png';
+    }
+    var b64 = dataUrl.split(',')[1];
+    var title = 'Desenho ' + new Date().toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' });
+    flushIfDirty().then(function(){
+      return Store.saveAttachment(currentNoteId, 'drawing', mime, b64, title, '', 0);
+    }).then(function(res){
+      if (res && res.ok && res.attachment) {
+        currentAttachments.push(res.attachment);
+        renderAttachments();
+        refreshNotesBadge();
+        statusText.textContent = 'Salvo automaticamente';
+        statusDot.className = 'dot ok';
+        showFeedback('Desenho salvo na nota!');
+      }
+      drawDialog.close();
+    });
+  });
+
+  /* =====================================================================
+   * GRAVADOR DE ÁUDIO + TRANSCRIÇÃO HÍBRIDA (Web Speech API + Groq Whisper)
+   * ===================================================================== */
+  var audioDialog = document.getElementById('audioDialog');
+  var recStartBtn = document.getElementById('recStartBtn');
+  var recStopBtn = document.getElementById('recStopBtn');
+  var recTimerEl = document.getElementById('recTimer');
+  var recStatusLabel = document.getElementById('recStatusLabel');
+  var recMeterFill = document.getElementById('recMeterFill');
+  var recPreviewAudio = document.getElementById('recPreviewAudio');
+  var recTranscriptArea = document.getElementById('recTranscriptArea');
+  var saveAudioAttachmentBtn = document.getElementById('saveAudioAttachmentBtn');
+  var enableTranscribeCheck = document.getElementById('enableTranscribeCheck');
+  var refineGroqBtn = document.getElementById('refineGroqBtn');
+
+  var mediaRecorder = null;
+  var audioStream = null;
+  var audioChunks = [];
+  var recordedBlob = null;
+  var recordedMime = 'audio/webm';
+  var recordedDurationSec = 0;
+  var recStartTime = 0;
+  var recClockInterval = null;
+  var audioCtx = null;
+  var analyserRaf = null;
+  var speechRec = null;
+  var finalizedSpeechText = '';
+
+  function pickAudioMimeType(){
+    if (typeof MediaRecorder === 'undefined') return '';
+    var types = [
+      'audio/webm;codecs=opus',
+      'audio/webm',
+      'audio/mp4',
+      'audio/ogg;codecs=opus'
+    ];
+    for (var i = 0; i < types.length; i++) {
+      if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(types[i])) return types[i];
+    }
+    return '';
+  }
+
+  function stopMediaResources(){
+    if (recClockInterval) { clearInterval(recClockInterval); recClockInterval = null; }
+    if (analyserRaf) { cancelAnimationFrame(analyserRaf); analyserRaf = null; }
+    recMeterFill.style.width = '0%';
+    if (speechRec) {
+      try { speechRec.onend = null; speechRec.stop(); } catch (e) {}
+      speechRec = null;
+    }
+    if (audioCtx) {
+      try { audioCtx.close(); } catch (e) {}
+      audioCtx = null;
+    }
+    if (audioStream) {
+      audioStream.getTracks().forEach(function(t){ t.stop(); });
+      audioStream = null;
+    }
+  }
+
+  function resetAudioModalState(){
+    stopMediaResources();
+    mediaRecorder = null;
+    audioChunks = [];
+    recordedBlob = null;
+    recordedDurationSec = 0;
+    finalizedSpeechText = '';
+    recTimerEl.textContent = '00:00';
+    recStatusLabel.textContent = 'Pronto para gravar pelo microfone';
+    recStatusLabel.className = 'rec-status';
+    recStartBtn.hidden = false;
+    recStopBtn.hidden = true;
+    recPreviewAudio.hidden = true;
+    recPreviewAudio.removeAttribute('src');
+    recTranscriptArea.value = '';
+    saveAudioAttachmentBtn.disabled = true;
+    var hasGroq = Boolean((getSettings().groqApiKey || '').trim());
+    refineGroqBtn.hidden = !hasGroq;
+    refineGroqBtn.disabled = true;
+  }
+
+  function startSpeechRecognitionLive(){
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR || !enableTranscribeCheck.checked) return;
+    try {
+      speechRec = new SR();
+      speechRec.lang = 'pt-BR';
+      speechRec.continuous = true;
+      speechRec.interimResults = true;
+      finalizedSpeechText = recTranscriptArea.value ? (recTranscriptArea.value.trim() + ' ') : '';
+
+      speechRec.onresult = function(event){
+        var interim = '';
+        for (var i = event.resultIndex; i < event.results.length; i++) {
+          var piece = event.results[i][0].transcript;
+          if (event.results[i].isFinal) finalizedSpeechText += piece.trim() + ' ';
+          else interim += piece;
+        }
+        recTranscriptArea.value = (finalizedSpeechText + interim).trim();
+      };
+      speechRec.onerror = function(){};
+      speechRec.onend = function(){
+        if (mediaRecorder && mediaRecorder.state === 'recording' && enableTranscribeCheck.checked) {
+          try { speechRec.start(); } catch (e) {}
+        }
+      };
+      speechRec.start();
+    } catch (e) {}
+  }
+
+  recStartBtn.addEventListener('click', function(){
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      recStatusLabel.textContent = 'Microfone requer contexto seguro (HTTPS ou aplicativo .exe).';
+      return;
+    }
+    resetAudioModalState();
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function(stream){
+      audioStream = stream;
+      var chosenMime = pickAudioMimeType();
+      var opts = { audioBitsPerSecond: 32000 };
+      if (chosenMime) opts.mimeType = chosenMime;
+      mediaRecorder = new MediaRecorder(stream, opts);
+      recordedMime = mediaRecorder.mimeType || chosenMime || 'audio/webm';
+      audioChunks = [];
+
+      mediaRecorder.ondataavailable = function(e){
+        if (e.data && e.data.size > 0) audioChunks.push(e.data);
+      };
+
+      mediaRecorder.onstop = function(){
+        stopMediaResources();
+        recordedBlob = new Blob(audioChunks, { type: recordedMime });
+        recPreviewAudio.src = URL.createObjectURL(recordedBlob);
+        recPreviewAudio.hidden = false;
+        saveAudioAttachmentBtn.disabled = false;
+        recStartBtn.hidden = false;
+        recStartBtn.textContent = '● Regravar';
+        recStopBtn.hidden = true;
+        recStatusLabel.textContent = 'Gravação concluída (' + formatDuration(recordedDurationSec) + ')';
+        recStatusLabel.className = 'rec-status';
+
+        var groqKey = (getSettings().groqApiKey || '').trim();
+        if (groqKey) {
+          refineGroqBtn.hidden = false;
+          refineGroqBtn.disabled = false;
+          if (enableTranscribeCheck.checked) {
+            runGroqOnRecordedBlob(groqKey);
+          }
+        }
+      };
+
+      // Medidor visual de nível de voz
+      try {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) {
+          audioCtx = new AC();
+          var src = audioCtx.createMediaStreamSource(stream);
+          var analyser = audioCtx.createAnalyser();
+          analyser.fftSize = 256;
+          src.connect(analyser);
+          var dataArr = new Uint8Array(analyser.frequencyBinCount);
+          var tickMeter = function(){
+            if (!audioCtx) return;
+            analyser.getByteFrequencyData(dataArr);
+            var sum = 0;
+            for (var i = 0; i < dataArr.length; i++) sum += dataArr[i];
+            var avg = sum / dataArr.length;
+            recMeterFill.style.width = Math.min(100, Math.round(avg * 1.4)) + '%';
+            analyserRaf = requestAnimationFrame(tickMeter);
+          };
+          tickMeter();
+        }
+      } catch (e) {}
+
+      mediaRecorder.start(250);
+      recStartTime = Date.now();
+      recStartBtn.hidden = true;
+      recStopBtn.hidden = false;
+      recStatusLabel.textContent = enableTranscribeCheck.checked
+        ? '● Gravando e transcrevendo…'
+        : '● Gravando áudio…';
+      recStatusLabel.className = 'rec-status live';
+
+      recClockInterval = setInterval(function(){
+        recordedDurationSec = (Date.now() - recStartTime) / 1000;
+        recTimerEl.textContent = formatDuration(recordedDurationSec);
+      }, 250);
+
+      startSpeechRecognitionLive();
+    }).catch(function(err){
+      recStatusLabel.textContent = 'Permissão de microfone negada ou dispositivo ausente.';
+    });
+  });
+
+  recStopBtn.addEventListener('click', function(){
+    if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+      recordedDurationSec = Math.max(1, (Date.now() - recStartTime) / 1000);
+      mediaRecorder.stop();
+    }
+  });
+
+  function blobToBase64(blob){
+    return new Promise(function(resolve, reject){
+      var fr = new FileReader();
+      fr.onerror = reject;
+      fr.onload = function(){
+        var res = String(fr.result || '');
+        resolve(res.indexOf(',') !== -1 ? res.split(',')[1] : res);
+      };
+      fr.readAsDataURL(blob);
+    });
+  }
+
+  function runGroqOnRecordedBlob(groqKey){
+    if (!recordedBlob) return;
+    refineGroqBtn.disabled = true;
+    refineGroqBtn.textContent = 'Transcrevendo IA…';
+    recStatusLabel.textContent = 'Refinando transcrição com Groq Whisper…';
+    blobToBase64(recordedBlob).then(function(b64){
+      return Store.transcribeGroq(b64, recordedMime, groqKey);
+    }).then(function(res){
+      refineGroqBtn.disabled = false;
+      refineGroqBtn.textContent = '✨ Transcrever com Groq Whisper';
+      if (res && res.ok && res.text) {
+        recTranscriptArea.value = res.text;
+        recStatusLabel.textContent = 'Transcrição Groq Whisper pronta!';
+      } else {
+        recStatusLabel.textContent = 'Falha Groq: ' + ((res && res.error) || 'erro de rede');
+      }
+    });
+  }
+
+  refineGroqBtn.addEventListener('click', function(){
+    var key = (getSettings().groqApiKey || '').trim();
+    if (key) runGroqOnRecordedBlob(key);
+  });
+
+  document.getElementById('openAudioBtn').addEventListener('click', function(){
+    recStartBtn.textContent = '● Iniciar gravação';
+    resetAudioModalState();
+    audioDialog.showModal();
+  });
+  function closeAudioModal(){
+    stopMediaResources();
+    if (audioDialog.open) audioDialog.close();
+  }
+  document.getElementById('closeAudioDialogBtn').addEventListener('click', closeAudioModal);
+  document.getElementById('cancelAudioBtn').addEventListener('click', closeAudioModal);
+  audioDialog.addEventListener('close', stopMediaResources);
+
+  saveAudioAttachmentBtn.addEventListener('click', function(){
+    if (!recordedBlob) return;
+    saveAudioAttachmentBtn.disabled = true;
+    var transcript = recTranscriptArea.value.trim();
+    var shouldInsert = document.getElementById('insertTranscriptIntoNoteCheck').checked;
+    var title = 'Áudio ' + new Date().toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' });
+
+    flushIfDirty().then(function(){
+      return blobToBase64(recordedBlob);
+    }).then(function(b64){
+      return Store.saveAttachment(currentNoteId, 'audio', recordedMime.split(';')[0], b64, title, transcript, recordedDurationSec);
+    }).then(function(res){
+      if (res && res.ok && res.attachment) {
+        currentAttachments.push(res.attachment);
+        renderAttachments();
+        refreshNotesBadge();
+        if (shouldInsert && transcript) {
+          insertTextAtCursor(transcript);
+        }
+        statusText.textContent = 'Salvo automaticamente';
+        statusDot.className = 'dot ok';
+        showFeedback('Áudio salvo na nota' + (shouldInsert && transcript ? ' e transcrição inserida!' : '!'));
+      }
+      closeAudioModal();
+    });
+  });
+
+  /* =====================================================================
+   * SINCRONIZAÇÃO GOOGLE DRIVE (Arquivo .db Direto + 1-Clique GIS API)
+   * ===================================================================== */
+  var syncDialog = document.getElementById('syncDialog');
+  var importDbFileInput = document.getElementById('importDbFileInput');
+  var gdriveClientIdInput = document.getElementById('gdriveClientIdInput');
+  var driveSyncStatusMsg = document.getElementById('driveSyncStatusMsg');
+
+  document.getElementById('syncBtnTop').addEventListener('click', function(){
+    var s = getSettings();
+    gdriveClientIdInput.value = s.gdriveClientId || '';
+    var bridge = getPyBridge();
+    if (bridge && bridge.get_db_info) {
+      Promise.resolve(bridge.get_db_info()).then(function(info){
+        document.getElementById('desktopSyncInfoBox').hidden = false;
+        document.getElementById('desktopDbPathText').textContent = info.db_path || '';
+        document.getElementById('cloudApiSyncBox').hidden = true;
+      });
+    } else {
+      document.getElementById('desktopSyncInfoBox').hidden = true;
+      document.getElementById('cloudApiSyncBox').hidden = false;
+    }
+    syncDialog.showModal();
+  });
+  document.getElementById('closeSyncDialogBtn').addEventListener('click', function(){ syncDialog.close(); });
+
+  document.getElementById('importMergeDbBtn').addEventListener('click', function(){
+    importDbFileInput.value = '';
+    importDbFileInput.click();
+  });
+  importDbFileInput.addEventListener('change', function(){
+    var file = importDbFileInput.files && importDbFileInput.files[0];
+    if (!file) return;
+    flushIfDirty().then(function(){
+      return file.arrayBuffer();
+    }).then(function(buf){
+      return Store.mergeExternalDbUint8(new Uint8Array(buf));
+    }).then(function(res){
+      return Store.loadNote(currentNoteId).then(function(loaded){
+        hydrateEditor(loaded);
+        showFeedback('Banco mesclado (' + res.merged_notes + ' notas, ' + res.merged_attachments + ' mídias)!');
+        syncDialog.close();
+      });
+    }).catch(function(err){
+      showFeedback('Arquivo .db inválido ou corrompido.');
+    });
+  });
+
+  function shareOrDownloadFile(file, successMsg){
+    function doDownload(){
+      var url = URL.createObjectURL(file);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = file.name;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+      showFeedback(successMsg);
+    }
+    var isMobileDevice = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+    if (isMobileDevice && navigator.canShare && navigator.canShare({ files: [file] })) {
+      return navigator.share({
+        title: file.name,
+        files: [file]
+      }).then(function(){
+        showFeedback(successMsg);
+      }).catch(function(err){
+        if (!err || err.name !== 'AbortError') doDownload();
+      });
+    }
+    doDownload();
+  }
+
+  document.getElementById('exportShareDbBtn').addEventListener('click', function(){
+    flushIfDirty().then(function(){
+      return Store.exportDbUint8();
+    }).then(function(u8){
+      var file = new File([u8], 'editor_elegante.db', { type: 'application/vnd.sqlite3' });
+      return shareOrDownloadFile(file, 'Arquivo editor_elegante.db pronto para salvar no Drive.');
+    });
+  });
+
+  /* Gerador PKZIP leve (Zero dependências) para exportar estrutura Editor Elegante/<nota>/... */
+  var _crcTable = (function(){
+    var t = new Uint32Array(256);
+    for (var n = 0; n < 256; n++) {
+      var c = n;
+      for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      t[n] = c >>> 0;
+    }
+    return t;
+  })();
+
+  function crc32Bytes(u8){
+    var crc = 0xFFFFFFFF;
+    for (var i = 0; i < u8.length; i++) crc = _crcTable[(crc ^ u8[i]) & 0xFF] ^ (crc >>> 8);
+    return (crc ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  function buildZipArchive(entries){
+    var enc = new TextEncoder();
+    var localParts = [];
+    var centralParts = [];
+    var offset = 0;
+
+    entries.forEach(function(ent){
+      var nameBytes = enc.encode(ent.path);
+      var data = ent.bytes instanceof Uint8Array ? ent.bytes : new Uint8Array(ent.bytes || []);
+      var crc = crc32Bytes(data);
+
+      var lh = new Uint8Array(30 + nameBytes.length);
+      var ldv = new DataView(lh.buffer);
+      ldv.setUint32(0, 0x04034b50, true);
+      ldv.setUint16(4, 20, true);
+      ldv.setUint16(6, 0x0800, true); // UTF-8 flag
+      ldv.setUint16(8, 0, true);      // Store (sem recompressão de WebP/Opus)
+      ldv.setUint16(10, 0, true);
+      ldv.setUint16(12, 0x5821, true);
+      ldv.setUint32(14, crc, true);
+      ldv.setUint32(18, data.length, true);
+      ldv.setUint32(22, data.length, true);
+      ldv.setUint16(26, nameBytes.length, true);
+      ldv.setUint16(28, 0, true);
+      lh.set(nameBytes, 30);
+
+      var ch = new Uint8Array(46 + nameBytes.length);
+      var cdv = new DataView(ch.buffer);
+      cdv.setUint32(0, 0x02014b50, true);
+      cdv.setUint16(4, 20, true);
+      cdv.setUint16(6, 20, true);
+      cdv.setUint16(8, 0x0800, true);
+      cdv.setUint16(10, 0, true);
+      cdv.setUint16(12, 0, true);
+      cdv.setUint16(14, 0x5821, true);
+      cdv.setUint32(16, crc, true);
+      cdv.setUint32(20, data.length, true);
+      cdv.setUint32(24, data.length, true);
+      cdv.setUint16(28, nameBytes.length, true);
+      cdv.setUint16(30, 0, true);
+      cdv.setUint16(32, 0, true);
+      cdv.setUint16(34, 0, true);
+      cdv.setUint16(36, 0, true);
+      cdv.setUint32(38, 0, true);
+      cdv.setUint32(42, offset, true);
+      ch.set(nameBytes, 46);
+
+      localParts.push(lh, data);
+      centralParts.push(ch);
+      offset += lh.length + data.length;
+    });
+
+    var centralSize = centralParts.reduce(function(acc, p){ return acc + p.length; }, 0);
+    var eocd = new Uint8Array(22);
+    var edv = new DataView(eocd.buffer);
+    edv.setUint32(0, 0x06054b50, true);
+    edv.setUint16(8, entries.length, true);
+    edv.setUint16(10, entries.length, true);
+    edv.setUint32(12, centralSize, true);
+    edv.setUint32(16, offset, true);
+
+    var total = offset + centralSize + 22;
+    var out = new Uint8Array(total);
+    var pos = 0;
+    localParts.concat(centralParts, [eocd]).forEach(function(chunk){
+      out.set(chunk, pos);
+      pos += chunk.length;
+    });
+    return out;
+  }
+
+  document.getElementById('exportZipFoldersBtn').addEventListener('click', function(){
+    flushIfDirty().then(function(){
+      return Promise.all([Store.exportDbUint8(), Store.buildPerNoteFolderBundles()]);
+    }).then(function(pair){
+      var dbU8 = pair[0];
+      var bundles = pair[1];
+      var zipEntries = [{ path: 'Editor Elegante/editor_elegante.db', bytes: dbU8 }];
+      bundles.forEach(function(b){
+        b.files.forEach(function(f){
+          zipEntries.push({
+            path: 'Editor Elegante/' + b.folderName + '/' + f.name,
+            bytes: f.bytes
+          });
+        });
+      });
+      var zipU8 = buildZipArchive(zipEntries);
+      var zipFile = new File([zipU8], 'Editor-Elegante-Pastas.zip', { type: 'application/zip' });
+      return shareOrDownloadFile(zipFile, 'Pacote com pastas por nota exportado!');
+    });
+  });
+
+  function loadGisScript(){
+    if (window.google && window.google.accounts && window.google.accounts.oauth2) {
+      return Promise.resolve();
+    }
+    return new Promise(function(resolve, reject){
+      var s = document.createElement('script');
+      s.src = 'https://accounts.google.com/gsi/client';
+      s.onload = resolve;
+      s.onerror = function(){ reject(new Error('Falha ao carregar Google Identity Services')); };
+      document.head.appendChild(s);
+    });
+  }
+
+  function driveUploadOrUpdateFile(token, parentId, existingFile, fileName, mimeType, bytesU8, appProps){
+    var boundary = '-------EditorEleganteDriveMultipart';
+    var meta = { name: fileName, appProperties: appProps || {} };
+    var method = existingFile ? 'PATCH' : 'POST';
+    var endpoint = existingFile
+      ? ('https://www.googleapis.com/upload/drive/v3/files/' + existingFile.id + '?uploadType=multipart')
+      : 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart';
+    if (!existingFile) meta.parents = [parentId];
+
+    var pre = '--' + boundary + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' +
+              JSON.stringify(meta) + '\r\n--' + boundary + '\r\nContent-Type: ' + mimeType + '\r\n\r\n';
+    var post = '\r\n--' + boundary + '--';
+    return fetch(endpoint, {
+      method: method,
+      headers: {
+        'Authorization': 'Bearer ' + token,
+        'Content-Type': 'multipart/related; boundary=' + boundary
+      },
+      body: new Blob([pre, bytesU8, post])
+    }).then(function(r){ return r.json(); });
+  }
+
+  function syncPerNoteFoldersToGoogleDrive(token, rootFolderId){
+    var headers = { 'Authorization': 'Bearer ' + token };
+    var qSub = encodeURIComponent("'" + rootFolderId + "' in parents and mimeType='application/vnd.google-apps.folder' and trashed=false");
+    return Promise.all([
+      fetch('https://www.googleapis.com/drive/v3/files?q=' + qSub + '&pageSize=500&fields=files(id,name,appProperties)', { headers: headers }).then(function(r){ return r.json(); }),
+      Store.buildPerNoteFolderBundles()
+    ]).then(function(resPair){
+      var existingFolders = (resPair[0] && resPair[0].files) || [];
+      var bundles = resPair[1] || [];
+      var activeNoteIds = {};
+      bundles.forEach(function(b){ activeNoteIds[b.noteId] = true; });
+
+      // Move para lixeira pastas de notas excluídas
+      var trashPromises = existingFolders.filter(function(ef){
+        var nid = ef.appProperties && ef.appProperties.noteId;
+        return nid && !activeNoteIds[nid];
+      }).map(function(ef){
+        return fetch('https://www.googleapis.com/drive/v3/files/' + ef.id, {
+          method: 'PATCH',
+          headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ trashed: true })
+        });
+      });
+
+      // Sincroniza cada nota em sua subpasta exclusiva Editor Elegante/<nota>/
+      var syncNotesChain = bundles.reduce(function(chain, bundle){
+        return chain.then(function(){
+          var matchFolder = existingFolders.find(function(ef){
+            return (ef.appProperties && ef.appProperties.noteId === bundle.noteId) || ef.name === bundle.folderName;
+          });
+          var folderPromise;
+          if (matchFolder) {
+            if (matchFolder.name !== bundle.folderName) {
+              folderPromise = fetch('https://www.googleapis.com/drive/v3/files/' + matchFolder.id, {
+                method: 'PATCH',
+                headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name: bundle.folderName, appProperties: { noteId: bundle.noteId } })
+              }).then(function(){ return matchFolder.id; });
+            } else {
+              folderPromise = Promise.resolve(matchFolder.id);
+            }
+          } else {
+            folderPromise = fetch('https://www.googleapis.com/drive/v3/files', {
+              method: 'POST',
+              headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                name: bundle.folderName,
+                mimeType: 'application/vnd.google-apps.folder',
+                parents: [rootFolderId],
+                appProperties: { noteId: bundle.noteId }
+              })
+            }).then(function(r){ return r.json(); }).then(function(f){ return f.id; });
+          }
+
+          return folderPromise.then(function(noteFolderId){
+            var qFiles = encodeURIComponent("'" + noteFolderId + "' in parents and trashed=false");
+            return fetch('https://www.googleapis.com/drive/v3/files?q=' + qFiles + '&pageSize=200&fields=files(id,name,appProperties)', { headers: headers })
+              .then(function(r){ return r.json(); })
+              .then(function(fl){
+                var remoteFiles = (fl && fl.files) || [];
+                var expectedNames = {};
+                var uploadPromises = bundle.files.map(function(f){
+                  expectedNames[f.name] = true;
+                  var rf = remoteFiles.find(function(x){ return x.name === f.name; });
+                  if (rf && rf.appProperties && rf.appProperties.updatedAt === f.updatedAt && f.name !== 'nota.json' && f.name.slice(-4) !== '.txt') {
+                    return Promise.resolve();
+                  }
+                  return driveUploadOrUpdateFile(token, noteFolderId, rf, f.name, f.mime, f.bytes, { updatedAt: f.updatedAt });
+                });
+                var staleTrash = remoteFiles.filter(function(rf){ return !expectedNames[rf.name]; }).map(function(rf){
+                  return fetch('https://www.googleapis.com/drive/v3/files/' + rf.id, {
+                    method: 'PATCH',
+                    headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ trashed: true })
+                  });
+                });
+                return Promise.all(uploadPromises.concat(staleTrash));
+              });
+          });
+        });
+      }, Promise.resolve());
+
+      return Promise.all(trashPromises).then(function(){ return syncNotesChain; });
+    });
+  }
+
+  document.getElementById('oneClickDriveSyncBtn').addEventListener('click', function(){
+    var clientId = gdriveClientIdInput.value.trim();
+    if (!clientId) {
+      driveSyncStatusMsg.textContent = 'Informe o OAuth Client ID ou use os botões de arquivo acima.';
+      return;
+    }
+    saveSettingsObj({ gdriveClientId: clientId });
+    driveSyncStatusMsg.textContent = 'Conectando ao Google Drive…';
+
+    flushIfDirty().then(loadGisScript).then(function(){
+      return new Promise(function(resolve, reject){
+        var tokenClient = google.accounts.oauth2.initTokenClient({
+          client_id: clientId,
+          scope: 'https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/drive',
+          callback: function(resp){
+            if (resp && resp.access_token) resolve(resp.access_token);
+            else reject(new Error((resp && resp.error) || 'Autorização cancelada'));
+          }
+        });
+        tokenClient.requestAccessToken({ prompt: '' });
+      });
+    }).then(function(token){
+      var headers = { 'Authorization': 'Bearer ' + token };
+      driveSyncStatusMsg.textContent = 'Localizando pasta exclusiva Editor Elegante…';
+      var qFolder = encodeURIComponent("mimeType='application/vnd.google-apps.folder' and name='Editor Elegante' and trashed=false");
+      return fetch('https://www.googleapis.com/drive/v3/files?q=' + qFolder + '&fields=files(id,name)', { headers: headers })
+        .then(function(r){ return r.json(); })
+        .then(function(j){
+          if (j.files && j.files.length) return j.files[0].id;
+          return fetch('https://www.googleapis.com/drive/v3/files', {
+            method: 'POST',
+            headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name: 'Editor Elegante', mimeType: 'application/vnd.google-apps.folder' })
+          }).then(function(r){ return r.json(); }).then(function(f){ return f.id; });
+        }).then(function(folderId){
+          var qDb = encodeURIComponent("'" + folderId + "' in parents and name='editor_elegante.db' and trashed=false");
+          return fetch('https://www.googleapis.com/drive/v3/files?q=' + qDb + '&fields=files(id,name)', { headers: headers })
+            .then(function(r){ return r.json(); })
+            .then(function(j){
+              var existingFile = (j.files && j.files[0]) || null;
+              var mergeChain = Promise.resolve();
+              if (existingFile) {
+                driveSyncStatusMsg.textContent = 'Baixando e mesclando notas do Drive…';
+                mergeChain = fetch('https://www.googleapis.com/drive/v3/files/' + existingFile.id + '?alt=media', { headers: headers })
+                  .then(function(r){ return r.arrayBuffer(); })
+                  .then(function(buf){ return Store.mergeExternalDbUint8(new Uint8Array(buf)); });
+              }
+              return mergeChain.then(function(){ return Store.exportDbUint8(); }).then(function(mergedBytes){
+                driveSyncStatusMsg.textContent = 'Atualizando índice e pastas por nota no Drive…';
+                return driveUploadOrUpdateFile(token, folderId, existingFile, 'editor_elegante.db', 'application/vnd.sqlite3', mergedBytes, {})
+                  .then(function(){
+                    return syncPerNoteFoldersToGoogleDrive(token, folderId);
+                  });
+              });
+            });
+        });
+    }).then(function(){
+      return Store.loadNote(currentNoteId);
+    }).then(function(loaded){
+      hydrateEditor(loaded);
+      driveSyncStatusMsg.textContent = '✓ Pasta Editor Elegante sincronizada às ' + new Date().toLocaleTimeString('pt-BR');
+      showFeedback('Pastas por nota sincronizadas no Google Drive!');
+    }).catch(function(err){
+      driveSyncStatusMsg.textContent = 'Erro: ' + (err && err.message ? err.message : String(err));
+    });
+  });
+
+  /* =====================================================================
+   * CONFIGURAÇÕES LOCAIS (CHAVE GROQ OPCIONAL) & LIGHTBOX
+   * ===================================================================== */
+  var settingsDialog = document.getElementById('settingsDialog');
+  var groqApiKeyInput = document.getElementById('groqApiKeyInput');
+
+  document.getElementById('settingsBtnTop').addEventListener('click', function(){
+    groqApiKeyInput.value = getSettings().groqApiKey || '';
+    settingsDialog.showModal();
+  });
+  document.getElementById('closeSettingsDialogBtn').addEventListener('click', function(){ settingsDialog.close(); });
+  document.getElementById('saveSettingsBtn').addEventListener('click', function(){
+    saveSettingsObj({ groqApiKey: groqApiKeyInput.value.trim() });
+    settingsDialog.close();
+    renderAttachments();
+    showFeedback('Configurações salvas localmente.');
+  });
+
+  document.getElementById('closeLightboxBtn').addEventListener('click', function(){
+    document.getElementById('lightboxDialog').close();
+  });
+
+  /* =====================================================================
+   * EVENTOS DO EDITOR PRINCIPAL (EXPORTAR .TXT, COPIAR, LIMPAR, TEMA, FOCO)
+   * ===================================================================== */
+  note.addEventListener('input', function(){
+    updateStatsAndGutter();
+    scheduleAutoSave();
+  });
+  note.addEventListener('scroll', function(){ gutter.scrollTop = note.scrollTop; });
+  filenameInput.addEventListener('input', scheduleAutoSave);
+  filenameInput.addEventListener('change', scheduleAutoSave);
+
+  window.addEventListener('beforeunload', function(){
+    if (hasDirtyChanges) performAutoSave();
+  });
+
+  document.getElementById('downloadBtn').addEventListener('click', function(){
+    var txt = note.value;
+    var baseName = cleanFilename(filenameInput.value);
+    var name = baseName + '.txt';
+    var bridge = getPyBridge();
+    if (bridge && typeof bridge.export_txt === 'function') {
+      Promise.resolve(bridge.export_txt(baseName, txt)).then(function(){
+        statusText.textContent = 'Exportado como ' + name + ' (autosave ativo)';
+        statusDot.className = 'dot ok';
+        showFeedback(!txt.trim() ? ('Arquivo vazio exportado como ' + name + '.') : ('Arquivo “' + name + '” baixado.'));
+      }).catch(function(){ triggerBrowserDownload(name, txt); });
+    } else {
+      triggerBrowserDownload(name, txt);
+    }
+  });
+
+  function triggerBrowserDownload(name, txt){
+    var blob = new Blob([txt], { type:'text/plain;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 600);
+    statusText.textContent = 'Salvo como ' + name;
+    statusDot.className = 'dot ok';
+    showFeedback(!txt.trim() ? ('Arquivo vazio baixado como ' + name + '.') : ('Arquivo “' + name + '” baixado.'));
+  }
+
+  document.getElementById('copyBtn').addEventListener('click', function(){
+    var txt = note.value;
+    if (!txt) { showFeedback('Nada para copiar ainda — escreva algo primeiro.'); note.focus(); return; }
+    function done(){ showFeedback('Texto copiado.'); }
+    function fallback(){
+      note.focus(); note.select();
+      try { document.execCommand('copy'); done(); } catch (e) { showFeedback('Selecione o texto e copie manualmente.'); }
+      note.setSelectionRange(note.value.length, note.value.length);
+    }
+    var bridge = getPyBridge();
+    if (bridge && typeof bridge.copy_text === 'function') {
+      Promise.resolve(bridge.copy_text(txt)).then(function(res){
+        if (res && res.ok) done(); else fallback();
+      }).catch(fallback);
+    } else if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(done).catch(fallback);
+    } else fallback();
+  });
+
+  document.getElementById('clearBtn').addEventListener('click', function(){
+    if (!note.value) { showFeedback('O editor já está vazio.'); return; }
+    pendingConfirmAction = function(){
+      note.value = '';
+      updateStatsAndGutter();
+      scheduleAutoSave();
+      note.focus();
+      showFeedback('Texto limpo.');
+    };
+    confirmBar.classList.add('show');
+  });
+  document.getElementById('confirmClearNo').addEventListener('click', function(){
+    confirmBar.classList.remove('show');
+    pendingConfirmAction = null;
+    note.focus();
+  });
+  document.getElementById('confirmClearYes').addEventListener('click', function(){
+    confirmBar.classList.remove('show');
+    if (pendingConfirmAction) pendingConfirmAction();
+    pendingConfirmAction = null;
+  });
+
+  document.getElementById('exampleBtn').addEventListener('click', function(){
+    filenameInput.value = 'ideias-da-semana';
+    note.value = 'Ideias da semana\n\nSegunda — revisar o rascunho\nTerça — gravar resumo por áudio e transcrever\nQuarta — desenhar o esquema visual da apresentação\n\nUma frase para não esquecer:\nEscrever pouco, mas escrever sempre.';
+    updateStatsAndGutter();
+    scheduleAutoSave();
+    note.focus();
+    showFeedback('Exemplo carregado — edite à vontade.');
+  });
+
+  function applyFontSize(){ note.style.fontSize = fontSize + 'px'; }
+  document.getElementById('fontPlus').addEventListener('click', function(){
+    if (fontSize < 26) { fontSize += 1; applyFontSize(); }
+  });
+  document.getElementById('fontMinus').addEventListener('click', function(){
+    if (fontSize > 14) { fontSize -= 1; applyFontSize(); }
+  });
+  document.getElementById('fontToggle').addEventListener('click', function(){
+    fontIdx = (fontIdx + 1) % fonts.length;
+    var f = fonts[fontIdx];
+    note.setAttribute('data-font', f.id);
+    fontSize = f.size;
+    applyFontSize();
+    this.textContent = 'Fonte: ' + f.label;
+  });
+
+  document.getElementById('linesToggle').addEventListener('click', function(){
+    var hidden = gutter.classList.toggle('hidden');
+    this.setAttribute('aria-pressed', hidden ? 'false' : 'true');
+  });
+
+  document.getElementById('focusBtnTop').addEventListener('click', function(){
+    var on = shell.classList.toggle('focus');
+    document.body.classList.toggle('focus-active', on);
+    this.textContent = on ? 'Sair do foco' : 'Modo foco';
+    if (on) {
+      setTimeout(function(){ note.focus(); }, 150);
+      showFeedback('Modo foco ativado — só você e a folha.');
+    }
+  });
+
+  document.getElementById('themeBtn').addEventListener('click', function(){
+    var root = document.documentElement;
+    var current = root.getAttribute('data-theme');
+    var isDark = current ? (current === 'dark') : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    root.setAttribute('data-theme', isDark ? 'light' : 'dark');
+    showFeedback(isDark ? 'Tema claro ativado.' : 'Tema escuro ativado.');
+  });
+
+  document.addEventListener('keydown', function(e){
+    if ((e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'S')) {
+      e.preventDefault();
+      document.getElementById('downloadBtn').click();
+    }
+  });
+
+  /* =====================================================================
+   * PWA SERVICE WORKER & PROMPT DE INSTALAÇÃO PADRÃO CROSS-BROWSER
+   * ===================================================================== */
+  var deferredInstallPrompt = null;
+  var installPwaBtn = document.getElementById('installPwaBtn');
+
+  window.addEventListener('beforeinstallprompt', function(e){
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    if (!Store.isDesktopExe()) installPwaBtn.hidden = false;
+  });
+
+  installPwaBtn.addEventListener('click', function(){
+    if (!deferredInstallPrompt) return;
+    deferredInstallPrompt.prompt();
+    deferredInstallPrompt.userChoice.then(function(){
+      deferredInstallPrompt = null;
+      installPwaBtn.hidden = true;
+    });
+  });
+
+  if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0 && location.hostname !== '127.0.0.1') {
+    window.addEventListener('load', function(){
+      navigator.serviceWorker.register('./sw.js').catch(function(){});
+    });
+  }
+
+  /* =====================================================================
+   * INICIALIZAÇÃO DO APLICATIVO (.EXE OU PWA)
+   * ===================================================================== */
+  function bootstrapApp(){
+    var savedActiveId = null;
+    try { savedActiveId = localStorage.getItem(LS_ACTIVE_NOTE_KEY); } catch (e) {}
+    return Store.loadNote(savedActiveId).then(function(res){
+      if (res && res.ok) hydrateEditor(res);
+      var footerMode = document.getElementById('runtimeModeFooter');
+      if (Store.isDesktopExe()) {
+        footerMode.textContent = 'Modo Desktop (.exe) · SQLite sincronizado via Google Drive.';
+      } else {
+        footerMode.textContent = 'Modo Web / PWA Offline · SQLite (sql.js) compatível com Google Drive.';
+      }
+    }).catch(function(){
+      updateStatsAndGutter(true);
+    });
+  }
+
+  updateStatsAndGutter(true);
+
+  if (getPyBridge()) {
+    bootstrapApp();
+  } else {
+    // Aguarda brevemente caso estejamos no WebView2 antes do evento pywebviewready disparar
+    var booted = false;
+    window.addEventListener('pywebviewready', function(){
+      booted = true;
+      bootstrapApp();
+    });
+    setTimeout(function(){
+      if (!booted) bootstrapApp();
+    }, 180);
+  }
+
+  // Expor Store de forma limpa para diagnóstico/testes automatizados locais
+  window.__EditorEleganteStore = Store;
+})();
+</script>
+</body>
+</html>
