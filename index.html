@@ -559,6 +559,48 @@
   @media (prefers-reduced-motion: reduce){
     html{ scroll-behavior:auto; }
   }
+
+  /* ===== Stack de design 2026-12-16: tokens → impeccable → emil → design ===== */
+  :root{
+    --gold-coach:#C9A86A;          /* dourado do Coach: os 10% do 60-30-10, só CTA/destaque */
+    --gold-coach-hover:#B9975B;
+    --gold-coach-ink:#1B1815;
+    --focus-ring:0 0 0 3px var(--bg), 0 0 0 6px var(--gold-coach);
+    --touch-min:44px;
+    --motion-fast:160ms;
+    --motion-spring:cubic-bezier(.34,1.56,.64,1); /* mola: assenta, não para seco */
+  }
+  /* impeccable: destaque reservado à ação principal; hierarquia sem slop */
+  .btn-primary{
+    background:var(--gold-coach); border-color:var(--gold-coach); color:var(--gold-coach-ink);
+    box-shadow:0 6px 18px rgba(185,151,91,.28);
+  }
+  .btn-primary:hover{ background:var(--gold-coach-hover); border-color:var(--gold-coach-hover); }
+  .hero-eyebrow::before{ width:36px; height:2px; background:var(--gold-coach); }
+  /* emil: microinteração com física, só transform/opacity, feedback no toque */
+  button, .note-item{ transition:transform var(--motion-fast) var(--motion-spring), opacity var(--motion-fast) ease; }
+  button:active{ transform:scale(.97); }
+  .btn-primary:hover{ transform:translateY(-1px); }
+  .btn-primary:active{ transform:translateY(0) scale(.97); }
+  /* design (auditoria): foco visível p/ teclado, alvo de toque mínimo, sem corte */
+  :focus-visible{ outline:none; box-shadow:var(--focus-ring); }
+  .btn-mini, .note-del-btn{ min-height:var(--touch-min); min-width:var(--touch-min); }
+  .search-input:focus, .text-input:focus{ border-color:var(--gold-coach); }
+  @media (max-width:640px){
+    .topbar, .hero, .wrap{ padding-left:16px; padding-right:16px; }
+    .btn-primary, .btn-secondary{ width:100%; justify-content:center; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    button, .note-item{ transition:none; }
+    button:active, .btn-primary:hover{ transform:none; }
+  }
+
+  /* identidade visível: filete dourado do Coach, sem mudar layout nem texto */
+  .topbar{ border-bottom:2px solid var(--gold-coach); padding-bottom:16px; }
+  .brand-mark{ background:var(--gold-coach); color:var(--gold-coach-ink); }
+  .badge-count{ background:var(--gold-coach); color:var(--gold-coach-ink); }
+  .hero h1 em{ color:var(--gold-coach-hover); }
+  .editor-shell{ border-top:3px solid var(--gold-coach); }
 </style>
 </head>
 <body>
